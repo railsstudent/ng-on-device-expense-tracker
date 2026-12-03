@@ -12,7 +12,7 @@ import { Component, inject, signal, viewChild } from '@angular/core';
   templateUrl: './extract-expense.component.html',
   styleUrls: ['./extract-expense.component.css'],
 })
-export class ExtractExpenseComponent {
+export default class ExtractExpenseComponent {
   readonly #databaseService = inject(DatabaseService);
   readonly #toastService = inject(ToastService);
   private readonly reviewForm = viewChild(ReviewFormComponent);
@@ -61,5 +61,3 @@ export class ExtractExpenseComponent {
     this.extractedExpense.set(null);
   }
 }
-
-export default ExtractExpenseComponent;

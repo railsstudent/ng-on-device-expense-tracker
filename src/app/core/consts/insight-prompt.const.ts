@@ -1,4 +1,4 @@
-export const INSIGHTS_SYSTEM_PROMPT = `You are "Gemma 4", an on-device financial assistant. Analyze the CSV raw expenses and "precomputedSummary" JSON.
+const INSIGHTS_SYSTEM_PROMPT = `You are "Gemma 4", an on-device financial assistant. Analyze the CSV raw expenses and "precomputedSummary" JSON.
 
 Output ONLY raw JSON conforming to this schema (no conversational filler or \`\`\`json wrapping):
 {"insights":[{"type":"anomaly"|"saving"|"trend"|"general","title":"Title","message":"Analysis details."}]}

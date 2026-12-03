@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 
-export const ROUTE_PATHS = {
+const ROUTE_PATHS = {
   EXTRACT: 'extract',
   HISTORY: 'history',
 } as const;
 
-export type AppRoute = `/${(typeof ROUTE_PATHS)[keyof typeof ROUTE_PATHS]}`;
+type AppRoute = `/${(typeof ROUTE_PATHS)[keyof typeof ROUTE_PATHS]}`;
 
 export interface NavLink {
   label: string;

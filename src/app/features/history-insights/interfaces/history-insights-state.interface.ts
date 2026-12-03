@@ -18,7 +18,7 @@ export interface DateRangeSearch {
 /**
  * Represents any sortable column name of the Expense model, or an empty string for default order.
  */
-export type SortableColumn = keyof Expense | '';
+type SortableColumn = keyof Expense | '';
 
 /**
  * Encapsulates the cohesive sorting parameters of the data table.

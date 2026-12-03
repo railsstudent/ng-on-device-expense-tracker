@@ -1,7 +1,7 @@
 /**
  * Checks if the browser's SubtleCrypto API is supported and available in the current environment.
  */
-export const isSubtleCryptoAvailable = (win: Window | null): boolean => !!(win && win.crypto && win.crypto.subtle);
+const isSubtleCryptoAvailable = (win: Window | null): boolean => !!(win && win.crypto && win.crypto.subtle);
 
 /**
  * Generates a SHA-256 hash string for a given message in an SSR-safe manner,

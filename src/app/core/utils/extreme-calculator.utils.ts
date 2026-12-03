@@ -6,7 +6,7 @@ import { formatCurrency } from '@/core/utils/math.utils';
 /**
  * Standardized helper to format an extreme transaction safely.
  */
-export function formatExtremeExpense(e: Expense | null): ExtremeExpense | undefined {
+function formatExtremeExpense(e: Expense | null): ExtremeExpense | undefined {
   if (!e) {
     return undefined;
   }

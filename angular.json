@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/tasks-decision/wasm",
+                "output": "/wasm"
               }
             ],
             "styles": ["src/styles.css"],
