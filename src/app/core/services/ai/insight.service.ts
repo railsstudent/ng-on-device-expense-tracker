@@ -1,11 +1,12 @@
 import { INSIGHTS_PRIMING_PROMPT, INSIGHTS_USER_PROMPT } from '@/core/consts/insight-prompt.const';
 import { safeDeleteConversation } from '@/core/utils/ai-conversation.utils';
 import { computeExpenseStatsJson } from '@/core/utils/insight-calculator.utils';
-import { AiSessionState } from '@/shared/interfaces/ai-session-state.interface';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
-import { computed, injectAsync, onIdle, OnDestroy, Service, signal } from '@angular/core';
-import { Conversation } from '@litert-lm/core';
+import type { AiSessionState } from '@/shared/interfaces/ai-session-state.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { OnDestroy } from '@angular/core';
+import { computed, injectAsync, onIdle, Service, signal } from '@angular/core';
+import type { Conversation } from '@litert-lm/core';
 import { jsonrepair } from 'jsonrepair';
 
 function isStreamChunk(chunk: unknown): chunk is { content: unknown } {
@@ -144,8 +145,9 @@ export class InsightService implements OnDestroy {
    * Lazily checks if context needs to be primed before executing streaming queries.
    */
   async *streamInsights(userQuery: string, expenses: Expense[]): AsyncGenerator<InsightsResponse> {
+    const maxConversationTurns = 3;
     const isContextDifferent = this.#lastPrimedExpenses !== expenses;
-    const isContextExhausted = this.#turnsCount >= 3;
+    const isContextExhausted = this.#turnsCount >= maxConversationTurns;
 
     if (!this.#conversation || isContextDifferent || isContextExhausted) {
       console.log(`Resetting/Priming AI Context. Different: ${isContextDifferent}, Exhausted: ${isContextExhausted}`);

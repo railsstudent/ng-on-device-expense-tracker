@@ -1,8 +1,9 @@
 import '@angular/compiler';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { HistoryInsightsListComponent } from './history-insights-list.component';
-import { Insight } from '@/shared/interfaces/insight.interface';
+import type { Insight } from '@/shared/interfaces/insight.interface';
 import { By } from '@angular/platform-browser';
 
 describe('HistoryInsightsListComponent', () => {

@@ -1,7 +1,9 @@
 import { Component, input, output, computed, linkedSignal } from '@angular/core';
 import { form, FormField, submit, required, min } from '@angular/forms/signals';
-import { ExtractedExpense } from '@/shared/interfaces/expense.interface';
+import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
 import { EXPENSE_CATEGORIES } from '@/shared/constants/category.constants';
+
+const MIN_EXPENSE_AMOUNT = 0.01;
 
 @Component({
   selector: 'app-review-form',
@@ -41,13 +43,15 @@ export class ReviewFormComponent {
   protected readonly verificationForm = form(this.formModel, (s) => {
     required(s.merchantName, { message: 'Merchant name is required' });
     required(s.amount, { message: 'Amount is required' });
-    min(s.amount, 0.01, { message: 'Amount must be greater than zero' });
+    min(s.amount, MIN_EXPENSE_AMOUNT, { message: 'Amount must be greater than zero' });
     required(s.transactionDate, { message: 'Transaction date is required' });
     required(s.category, { message: 'Category is required' });
   });
 
   protected onSubmit(): void {
-    submit(this.verificationForm, async () => this.saved.emit(this.formModel()));
+    submit(this.verificationForm, () => Promise.resolve(this.saved.emit(this.formModel()))).catch((err) => {
+      console.error('Failed to submit verification form:', err);
+    });
   }
 
   protected onClearForm(): void {

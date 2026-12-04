@@ -1,7 +1,8 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationRef } from '@angular/core';
-import { SwUpdate, VersionReadyEvent, VersionEvent, UnrecoverableStateEvent } from '@angular/service-worker';
+import type { VersionReadyEvent, VersionEvent, UnrecoverableStateEvent } from '@angular/service-worker';
+import { SwUpdate } from '@angular/service-worker';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { PwaService } from './pwa.service';
@@ -131,26 +132,24 @@ describe('PwaService', () => {
   });
 
   describe('Seam 3: Reload & Recovery Seam', () => {
-    it('should call activateUpdate and reload the browser when reloadApp() is called', () => {
+    it('should call activateUpdate and reload the browser when reloadApp() is called', async () => {
       setupTest();
 
-      service.reloadApp();
+      await service.reloadApp();
 
       expect(mockSwUpdate.activateUpdate).toHaveBeenCalledTimes(1);
       expect(mockWindow.location.reload).toHaveBeenCalledTimes(1);
     });
 
-    it('should catch errors during activateUpdate and still reload window', () => {
+    it('should catch errors during activateUpdate and still reload window', async () => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {
         // Suppress expected test console error
       });
-      mockSwUpdate.activateUpdate = vi.fn().mockImplementation(() => {
-        throw new Error('Activation error');
-      });
+      mockSwUpdate.activateUpdate = vi.fn().mockRejectedValue(new Error('Activation error'));
 
       setupTest();
 
-      service.reloadApp();
+      await service.reloadApp();
 
       expect(consoleErrorSpy).toHaveBeenCalled();
       expect(mockWindow.location.reload).toHaveBeenCalledTimes(1);

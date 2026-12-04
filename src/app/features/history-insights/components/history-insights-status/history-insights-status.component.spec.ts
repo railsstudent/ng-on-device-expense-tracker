@@ -1,5 +1,6 @@
 import '@angular/compiler';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { HistoryInsightsStatusComponent } from './history-insights-status.component';
 import { By } from '@angular/platform-browser';

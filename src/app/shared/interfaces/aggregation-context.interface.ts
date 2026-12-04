@@ -1,5 +1,5 @@
-import { Expense, CanonicalExpenseCategory } from './expense.interface';
-import { CategoryMetrics } from './category-metrics.interface';
+import type { Expense, CanonicalExpenseCategory } from './expense.interface';
+import type { CategoryMetrics } from './category-metrics.interface';
 
 export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
 

@@ -1,9 +1,11 @@
 import { isQuerySafeAndRelevant } from '@/core/utils/ai-safety.utils';
 import { HistoryInsightsListComponent } from '@/features/history-insights/components/history-insights-list/history-insights-list.component';
 import { HistoryInsightsStatusComponent } from '@/features/history-insights/components/history-insights-status/history-insights-status.component';
-import { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { debounce, disabled, form, FormField, submit } from '@angular/forms/signals';
+
+const QUERY_DEBOUNCE_MS = 300;
 
 @Component({
   selector: 'app-history-insights-chat',
@@ -34,7 +36,7 @@ export class HistoryInsightsChatComponent {
 
   // Signal Form definition with 300ms input debounce and conditional disabled rule (Rule 12 compliant)
   protected readonly chatForm = form(this.formModel, (s) => {
-    debounce(s.query, 300);
+    debounce(s.query, QUERY_DEBOUNCE_MS);
     disabled(s.query, {
       when: () => this.isChatDisabled(),
     });
@@ -59,6 +61,8 @@ export class HistoryInsightsChatComponent {
 
   protected onSubmit(event: Event): void {
     event.preventDefault();
-    submit(this.chatForm, async () => this.askGemma.emit(this.trimmedQuery()));
+    submit(this.chatForm, () => Promise.resolve(this.askGemma.emit(this.trimmedQuery()))).catch((err) => {
+      console.error('Failed to submit chat query:', err);
+    });
   }
 }

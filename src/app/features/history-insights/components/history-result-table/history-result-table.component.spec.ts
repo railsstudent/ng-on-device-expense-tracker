@@ -1,9 +1,10 @@
 import '@angular/compiler';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistoryResultTableComponent } from './history-result-table.component';
 import { HistoryResultTableService } from './services/history-result-table.service';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 import { By } from '@angular/platform-browser';
 
 describe('HistoryResultTableComponent', () => {

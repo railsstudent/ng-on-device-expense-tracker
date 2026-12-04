@@ -1,4 +1,4 @@
-import { NavLink } from '@/app.routes';
+import type { NavLink } from '@/app.routes';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 

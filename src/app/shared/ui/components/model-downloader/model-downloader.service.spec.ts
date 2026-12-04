@@ -1,27 +1,34 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { signal, WritableSignal } from '@angular/core';
-import { ModelDownloaderService } from './model-downloader.service';
-import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
+import type { WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
 import { NAVIGATOR } from '@/core/consts/window.const';
-
-vi.mock('@/assets/FileProxyCache.min.js', () => ({
-  default: class {},
-}));
+import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
+import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
+import { ModelDownloaderService } from './model-downloader.service';
 
 describe('ModelDownloaderService', () => {
   let mockCacheService: {
-    status: WritableSignal<string>;
-    progress: WritableSignal<number>;
-    downloadModel: () => Promise<string>;
+    models: WritableSignal<AiModelCacheItem[]>;
+    allCached: WritableSignal<boolean>;
+    isAnyDownloading: WritableSignal<boolean>;
+    hasAnyError: WritableSignal<boolean>;
+    downloadAllModels: ReturnType<typeof vi.fn>;
   };
   let mockNavigator: { onLine: boolean };
 
   beforeEach(() => {
     mockCacheService = {
-      status: signal('not_downloaded'),
-      progress: signal(0),
-      downloadModel: vi.fn().mockResolvedValue('blob-url'),
+      models: signal<AiModelCacheItem[]>([
+        { id: AI_MODEL_IDS.GEMMA_4, state: { status: 'not-downloaded', progress: 0 } },
+        { id: AI_MODEL_IDS.EMBEDDING_GEMMA_2, state: { status: 'not-downloaded', progress: 0 } },
+      ]),
+      allCached: signal(false),
+      isAnyDownloading: signal(false),
+      hasAnyError: signal(false),
+      downloadAllModels: vi.fn().mockResolvedValue(undefined),
     };
     mockNavigator = { onLine: true };
   });
@@ -50,53 +57,53 @@ describe('ModelDownloaderService', () => {
     });
   });
 
-  describe('Caching State Seams', () => {
-    it('should compute isCached correctly when model status is cached', () => {
+  describe('Multi-Model Caching State Seams', () => {
+    it('should expose models, isAllCached, isDownloading, and hasError from cache service', () => {
       const service = createService();
-      expect(service.isCached()).toBe(false);
-
-      mockCacheService.status.set('cached');
-      expect(service.isCached()).toBe(true);
-    });
-
-    it('should compute isDownloading correctly when model status is downloading', () => {
-      const service = createService();
+      expect(service.models()).toHaveLength(2);
+      expect(service.isAllCached()).toBe(false);
       expect(service.isDownloading()).toBe(false);
+      expect(service.hasError()).toBe(false);
 
-      mockCacheService.status.set('downloading');
+      mockCacheService.isAnyDownloading.set(true);
       expect(service.isDownloading()).toBe(true);
+
+      mockCacheService.hasAnyError.set(true);
+      expect(service.hasError()).toBe(true);
+
+      mockCacheService.allCached.set(true);
+      expect(service.isAllCached()).toBe(true);
     });
   });
 
   describe('Button Disable Logical Seam', () => {
-    it('should disable download button when offline and not cached', () => {
+    it('should disable download button when offline and not all models are cached', () => {
       mockNavigator.onLine = false;
-      mockCacheService.status.set('not_downloaded');
+      mockCacheService.allCached.set(false);
       const service = createService();
       expect(service.isDownloadDisabled()).toBe(true);
     });
 
-    it('should enable download button when online and not cached', () => {
+    it('should enable download button when online and not all models are cached', () => {
       mockNavigator.onLine = true;
-      mockCacheService.status.set('not_downloaded');
+      mockCacheService.allCached.set(false);
       const service = createService();
       expect(service.isDownloadDisabled()).toBe(false);
     });
 
-    it('should enable download button when offline but already cached', () => {
+    it('should enable download button when offline but all models are already cached', () => {
       mockNavigator.onLine = false;
-      mockCacheService.status.set('cached');
+      mockCacheService.allCached.set(true);
       const service = createService();
       expect(service.isDownloadDisabled()).toBe(false);
     });
   });
 
   describe('Action Delegation Seam', () => {
-    it('should delegate downloadModel requests directly to underlying cache layer', async () => {
+    it('should delegate downloadAllModels requests directly to underlying cache layer', async () => {
       const service = createService();
-      const result = await service.downloadModel();
-      expect(result).toBe('blob-url');
-      expect(mockCacheService.downloadModel).toHaveBeenCalled();
+      await service.downloadAllModels();
+      expect(mockCacheService.downloadAllModels).toHaveBeenCalledTimes(1);
     });
   });
 });

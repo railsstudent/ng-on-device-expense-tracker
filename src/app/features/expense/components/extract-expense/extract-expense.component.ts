@@ -1,10 +1,12 @@
 import { DatabaseService } from '@/core/services/database.service';
 import { ReviewFormComponent } from '@/features/expense/components/review-form/review-form.component';
-import { ExtractedExpense } from '@/shared/interfaces/expense.interface';
+import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
 import { ToastService } from '@/shared/ui/components/toast/services/toast.service';
 import { ImageUploaderComponent } from '@/shared/ui/components/image-uploader/image-uploader.component';
 import { ModelDownloaderComponent } from '@/shared/ui/components/model-downloader/model-downloader.component';
 import { Component, inject, signal, viewChild } from '@angular/core';
+
+const PREVIEW_LOG_LENGTH = 50;
 
 @Component({
   selector: 'app-extract-expense',
@@ -27,7 +29,10 @@ export default class ExtractExpenseComponent {
   protected readonly selectedImageBase64 = signal('');
 
   protected onImageSelected(base64Data: string): void {
-    console.log('Action: Image file processed by uploader widget:', base64Data.substring(0, 50) + '...');
+    console.log(
+      'Action: Image file processed by uploader widget:',
+      base64Data.substring(0, PREVIEW_LOG_LENGTH) + '...',
+    );
     this.selectedImageBase64.set(base64Data);
     // Reset receipt states on a new image drop
     this.extractedExpense.set(null);

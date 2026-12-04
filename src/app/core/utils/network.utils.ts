@@ -1,4 +1,5 @@
-import { signal, WritableSignal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
 
 /**
  * Returns a static Signal tracking the browser's online connectivity status at load time.

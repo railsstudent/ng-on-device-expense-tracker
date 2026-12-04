@@ -1,4 +1,4 @@
-import { CacheStatus } from './cache-status.interface';
+import type { CacheStatus } from './cache-status.type';
 
 export interface CacheState {
   status: CacheStatus;

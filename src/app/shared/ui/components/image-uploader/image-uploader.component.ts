@@ -1,7 +1,9 @@
 import { Component, computed, output, signal } from '@angular/core';
 import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB } from './consts/image-uploader.const';
 import { calculateFileSize } from './utils/file.utils';
-import { ImageUploaderState } from './interfaces/image-uploader-state.interface';
+import type { ImageUploaderState } from './interfaces/image-uploader-state.interface';
+
+const PERCENTAGE_MAX = 100;
 
 @Component({
   selector: 'app-image-uploader',
@@ -92,7 +94,7 @@ export class ImageUploaderComponent {
     // Track chunk progress
     reader.onprogress = (event) => {
       if (event.lengthComputable) {
-        const percentage = Math.round((event.loaded / event.total) * 100);
+        const percentage = Math.round((event.loaded / event.total) * PERCENTAGE_MAX);
         this.updateState({ progress: percentage, sizeText: this.fileSizeText() });
       }
     };

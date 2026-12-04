@@ -1,9 +1,12 @@
 import { HistoryInsightsChatComponent } from '@/features/history-insights/components/history-insights-chat/history-insights-chat.component';
 import { HistoryResultTableComponent } from '@/features/history-insights/components/history-result-table/history-result-table.component';
 import { HistorySearchFormComponent } from '@/features/history-insights/components/history-search-form/history-search-form.component';
-import { AiChatState, DateRangeSearch } from '@/features/history-insights/interfaces/history-insights-state.interface';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type {
+  AiChatState,
+  DateRangeSearch,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 import { ConfirmDialogComponent } from '@/shared/ui/components/confirm-dialog/confirm-dialog.component';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';

@@ -1,5 +1,5 @@
 import type { AppDatabase } from '@/core/db/app-database';
-import { Expense, ExtractedExpense } from '@/shared/interfaces/expense.interface';
+import type { Expense, ExtractedExpense } from '@/shared/interfaces/expense.interface';
 import { DestroyRef, inject, injectAsync, onIdle, Service, signal } from '@angular/core';
 
 @Service()

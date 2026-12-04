@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Expense, CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
+import type { Expense, CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 import { computeExpenseStatsJson } from './insight-calculator.utils';
 
 describe('computeExpenseStatsJson - Empty State', () => {

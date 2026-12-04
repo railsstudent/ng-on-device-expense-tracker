@@ -1,12 +1,12 @@
 import { calculatePercentage, formatCurrency } from '@/core/utils/math.utils';
-import {
+import type {
   AggregationContext,
   DailyTrendEntry,
   DateKey,
   DayOfWeek,
 } from '@/shared/interfaces/aggregation-context.interface';
-import { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
-import { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
+import type { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
+import type { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 
 const DAYS_OF_WEEK: DayOfWeek[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

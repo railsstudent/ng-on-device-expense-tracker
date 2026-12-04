@@ -1,19 +1,25 @@
-import { injectAsync, onIdle, OnDestroy, Service } from '@angular/core';
+import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
+import { DestroyRef, Service, inject, injectAsync, onIdle } from '@angular/core';
 import { Engine } from '@litert-lm/core';
 
 @Service()
-export class GemmaEngineService implements OnDestroy {
+export class GemmaEngineService {
   readonly #getCacheService = injectAsync(
     () => import('@/core/services/ai/ai-model-cache.service').then((m) => m.AiModelCacheService),
     { prefetch: onIdle },
   );
   #engine: Engine | null = null;
   #initPromise: Promise<Engine> | null = null;
+  #destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.#destroyRef.onDestroy(() => this.deleteEngine());
+  }
 
   private async initializeEngine(): Promise<Engine> {
     try {
       const cacheService = await this.#getCacheService();
-      const localBlobUrl = await cacheService.getModelUrl();
+      const localBlobUrl = await cacheService.getModelUrl(AI_MODEL_IDS.GEMMA_4);
       if (!localBlobUrl) {
         throw new Error('Gemma 4 local weights are not cached in the browser yet. Please download them first.');
       }
@@ -64,9 +70,5 @@ export class GemmaEngineService implements OnDestroy {
       this.#engine = null;
     }
     this.#initPromise = null;
-  }
-
-  async ngOnDestroy(): Promise<void> {
-    await this.deleteEngine();
   }
 }

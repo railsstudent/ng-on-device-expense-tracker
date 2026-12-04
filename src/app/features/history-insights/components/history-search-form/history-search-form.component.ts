@@ -1,8 +1,13 @@
-import { DateRangeSearch } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type { DateRangeSearch } from '@/features/history-insights/interfaces/history-insights-state.interface';
 import { Component, output, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const MILLISECONDS = 1000;
+const HOURS_PER_DAY = 24;
+const MINUTES = 60;
+const SECONDS = 60;
+const MS_PER_DAY = MILLISECONDS * MINUTES * SECONDS * HOURS_PER_DAY;
+const MAX_SEARCH_DAYS = 31;
 
 @Component({
   selector: 'app-history-search-form',
@@ -41,7 +46,7 @@ export class HistorySearchFormComponent {
 
     const diffTime = Math.abs(end.getTime() - start.getTime());
     const diffDays = Math.ceil(diffTime / MS_PER_DAY);
-    if (diffDays > 31) {
+    if (diffDays > MAX_SEARCH_DAYS) {
       this.dateRangeError.set(
         'Search date range cannot exceed 1 month to ensure local AI performance / 查詢日期範圍不能超過1個月',
       );

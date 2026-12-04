@@ -1,7 +1,10 @@
 import { inject, Service, signal } from '@angular/core';
-import { ToastMessage, ToastType } from '@/shared/interfaces/toast.interface';
+import type { ToastMessage, ToastType } from '@/shared/interfaces/toast.interface';
 import { IS_BROWSER } from '@/core/consts/window.const';
 import { timer } from 'rxjs';
+
+const DEFAULT_TOAST_DURATION_MS = 3000;
+const ERROR_TOAST_DURATION_MS = 4000;
 
 @Service()
 export class ToastService {
@@ -10,7 +13,7 @@ export class ToastService {
   readonly toasts = this.#toasts.asReadonly();
   #nextId = 1;
 
-  show(message: string, type: ToastType = 'info', duration = 3000): void {
+  show(message: string, type: ToastType = 'info', duration = DEFAULT_TOAST_DURATION_MS): void {
     const id = this.#nextId;
     this.#nextId = this.#nextId + 1; // Explicit arithmetic assignment
 
@@ -22,11 +25,11 @@ export class ToastService {
     }
   }
 
-  success(message: string, duration = 3000): void {
+  success(message: string, duration = DEFAULT_TOAST_DURATION_MS): void {
     this.show(message, 'success', duration);
   }
 
-  error(message: string, duration = 4000): void {
+  error(message: string, duration = ERROR_TOAST_DURATION_MS): void {
     this.show(message, 'error', duration);
   }
 

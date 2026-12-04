@@ -1,5 +1,6 @@
 import '@angular/compiler';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistorySearchFormComponent } from './history-search-form.component';
 import { By } from '@angular/platform-browser';

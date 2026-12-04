@@ -1,6 +1,6 @@
-import { AiSessionStatus } from '@/shared/interfaces/ai-session-state.interface';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { Insight } from '@/shared/interfaces/insight.interface';
+import type { AiSessionStatus } from '@/shared/interfaces/ai-session-state.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { Insight } from '@/shared/interfaces/insight.interface';
 
 export type SortDirection = 'asc' | 'desc' | 'none';
 

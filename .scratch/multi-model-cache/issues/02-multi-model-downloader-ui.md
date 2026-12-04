@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Multi-Model Catalog & `AiModelCacheService`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -32,10 +32,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `ModelDownloaderService` exposes `models`, `isAllCached`, `isDownloading`, `hasError`, `isDownloadDisabled`, and `downloadAllModels()`.
-- [ ] `ModelDownloaderComponent` renders one card with an arbitrary number of model progress bars via `@for` (verified with 2+ models).
-- [ ] Each model row displays `item.id`, its own status pill (`Ready`, `%`, `Cached`, `Failed`), and its progress bar width.
-- [ ] The action button displays `DOWNLOAD ALL MODELS`, `DOWNLOADING MODELS...`, or `RETRY DOWNLOAD` appropriately, and blocks concurrent clicks while downloading.
-- [ ] Unit tests for `ModelDownloaderService` and `ModelDownloaderComponent` pass.
+- [x] `ModelDownloaderService` exposes `models`, `isAllCached`, `isDownloading`, `hasError`, `isDownloadDisabled`, and `downloadAllModels()`.
+- [x] `ModelDownloaderComponent` renders one card with an arbitrary number of model progress bars via `@for` (verified with 2+ models).
+- [x] Each model row displays `item.id`, its own status pill (`Ready`, `%`, `Cached`, `Failed`), and its progress bar width.
+- [x] The action button displays `DOWNLOAD ALL MODELS`, `DOWNLOADING MODELS...`, or `RETRY DOWNLOAD` appropriately, and blocks concurrent clicks while downloading.
+- [x] Unit tests for `ModelDownloaderService` and `ModelDownloaderComponent` pass.
 
 ## Comments

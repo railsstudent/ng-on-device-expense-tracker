@@ -1,6 +1,12 @@
 import { Service } from '@angular/core';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { SortDirection, TableSortState } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type {
+  SortDirection,
+  TableSortState,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
+
+const SORT_BEFORE = -1;
+const SORT_AFTER = 1;
 
 @Service()
 export class HistoryResultTableService {
@@ -26,10 +32,10 @@ export class HistoryResultTableService {
       const bStr = String(bVal).toLowerCase();
 
       if (aStr < bStr) {
-        return asc ? -1 : 1;
+        return asc ? SORT_BEFORE : SORT_AFTER;
       }
       if (aStr > bStr) {
-        return asc ? 1 : -1;
+        return asc ? SORT_AFTER : SORT_BEFORE;
       }
       return 0;
     });

@@ -1,31 +1,6 @@
-import { isSubtleCryptoAvailable, sha256 } from './crypto.utils';
+import { sha256 } from './crypto.utils';
 
 describe('cryptoUtils', () => {
-  describe('isSubtleCryptoAvailable', () => {
-    it('should return true if SubtleCrypto API is supported', () => {
-      const mockWin = {
-        crypto: {
-          subtle: {},
-        },
-      } as unknown as Window;
-      expect(isSubtleCryptoAvailable(mockWin)).toBe(true);
-    });
-
-    it('should return false if Window crypto or subtle is missing', () => {
-      const mockWinNoSubtle = {
-        crypto: {},
-      } as unknown as Window;
-      expect(isSubtleCryptoAvailable(mockWinNoSubtle)).toBe(false);
-
-      const mockWinNoCrypto = {} as unknown as Window;
-      expect(isSubtleCryptoAvailable(mockWinNoCrypto)).toBe(false);
-    });
-
-    it('should return false if Window is null', () => {
-      expect(isSubtleCryptoAvailable(null)).toBe(false);
-    });
-  });
-
   describe('sha256', () => {
     it('should resolve to null if SubtleCrypto is unavailable', async () => {
       const result = await sha256('test-message', null);

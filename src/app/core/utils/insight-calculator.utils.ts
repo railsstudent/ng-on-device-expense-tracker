@@ -1,17 +1,14 @@
 import { calculatePercentage, formatCurrency } from '@/core/utils/math.utils';
-import {
-  AggregationContext,
-  DailyTrendEntry,
-  DayOfWeek,
-  createInitialContext,
-} from '@/shared/interfaces/aggregation-context.interface';
-import { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
-import { CanonicalExpenseCategory, Expense } from '@/shared/interfaces/expense.interface';
+import type { AggregationContext, DailyTrendEntry, DayOfWeek } from '@/shared/interfaces/aggregation-context.interface';
+import { createInitialContext } from '@/shared/interfaces/aggregation-context.interface';
+import type { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
+import type { CanonicalExpenseCategory, Expense } from '@/shared/interfaces/expense.interface';
 import { buildExtremes, updateExtremes } from './extreme-calculator.utils';
 import { buildMostFrequentMerchants, buildTopMerchants } from './merchant-calculator.utils';
 import { buildTemporalTrends } from './temporal-calculator.utils';
 
 const DAYS_OF_WEEK: DayOfWeek[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const YEAR_MONTH_LENGTH = 7;
 
 /**
  * Updates temporal stats safely for a given expense and amount.
@@ -21,7 +18,7 @@ function updateTemporalStats(e: Expense, amount: number, context: AggregationCon
     const dateVal = new Date(e.transactionDate);
     if (!isNaN(dateVal.getTime())) {
       // Monthly
-      const monthStr = e.transactionDate.substring(0, 7);
+      const monthStr = e.transactionDate.substring(0, YEAR_MONTH_LENGTH);
       context.monthlyTotals[monthStr] = (context.monthlyTotals[monthStr] || 0) + amount;
 
       // Day of Week
@@ -56,15 +53,12 @@ function updateDailyTrends(
     trend.totalSpending = trend.totalSpending + amount;
     trend.transactionCount = trend.transactionCount + 1;
 
-    if (!trend.categoryBreakdown[cat]) {
-      trend.categoryBreakdown[cat] = {
-        totalSpending: 0,
-        percentageOfTotal: 0,
-        transactionCount: 0,
-      };
-    }
+    const catBreakdown = (trend.categoryBreakdown[cat] ??= {
+      totalSpending: 0,
+      percentageOfTotal: 0,
+      transactionCount: 0,
+    });
 
-    const catBreakdown = trend.categoryBreakdown[cat]!;
     catBreakdown.totalSpending = catBreakdown.totalSpending + amount;
     catBreakdown.transactionCount = catBreakdown.transactionCount + 1;
   }

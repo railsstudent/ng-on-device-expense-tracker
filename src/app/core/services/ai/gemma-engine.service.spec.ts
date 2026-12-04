@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
+import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
 import { GemmaEngineService } from '@/core/services/ai/gemma-engine.service';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
 import { Engine } from '@litert-lm/core';
@@ -38,12 +39,13 @@ describe('GemmaEngineService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should successfully load and initialize engine when model is cached', async () => {
+  it('should successfully load and initialize engine with GEMMA_4 model ID when cached', async () => {
     mockCacheService.getModelUrl.mockResolvedValue('blob:http://localhost/gemma4');
 
     const engine = await service.getEngine();
     expect(engine).toBe(mockEngineInstance as unknown as Engine);
     expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(1);
+    expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.GEMMA_4);
     expect(Engine.create).toHaveBeenCalledWith({
       model: 'blob:http://localhost/gemma4',
       mainExecutorSettings: {
@@ -60,6 +62,7 @@ describe('GemmaEngineService', () => {
     expect(engine1).toBe(mockEngineInstance as unknown as Engine);
     expect(engine2).toBe(mockEngineInstance as unknown as Engine);
     expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(1);
+    expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.GEMMA_4);
     expect(Engine.create).toHaveBeenCalledTimes(1);
   });
 
@@ -76,7 +79,7 @@ describe('GemmaEngineService', () => {
     expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(2);
   });
 
-  it('should clean up engine resources on deleteEngine', async () => {
+  it('should clean up engine resources on deleteEngine and via DestroyRef teardown', async () => {
     mockCacheService.getModelUrl.mockResolvedValue('blob:http://localhost/gemma4');
 
     const engine = await service.getEngine();
@@ -88,5 +91,9 @@ describe('GemmaEngineService', () => {
     const engine2 = await service.getEngine();
     expect(engine2).toBe(mockEngineInstance as unknown as Engine);
     expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(2);
+
+    // Trigger DestroyRef.onDestroy by resetting the TestBed injector
+    TestBed.resetTestingModule();
+    expect(mockEngineInstance.delete).toHaveBeenCalledTimes(2);
   });
 });

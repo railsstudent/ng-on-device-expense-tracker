@@ -12,20 +12,18 @@ export class ModelDownloaderService {
   readonly isOnline = createOnlineStatusSignal(this.#navigator);
 
   // Directly reference already-read-only signals to simplify the reactive graph
-  readonly status = this.#cacheService.status;
-  readonly progress = this.#cacheService.progress;
+  readonly models = this.#cacheService.models;
+  readonly isAllCached = this.#cacheService.allCached;
+  readonly isDownloading = this.#cacheService.isAnyDownloading;
+  readonly hasError = this.#cacheService.hasAnyError;
 
-  // Derive connection/caching states
-  readonly isCached = computed(() => this.status() === 'cached');
-  readonly isDownloading = computed(() => this.status() === 'downloading');
-
-  // Disable button if offline and not already downloaded/cached
-  readonly isDownloadDisabled = computed(() => !this.isOnline() && !this.isCached());
+  // Disable button if offline and not all models are cached yet
+  readonly isDownloadDisabled = computed(() => !this.isOnline() && !this.isAllCached());
 
   /**
-   * Delegates model downloading to the core caching layer.
+   * Delegates parallel multi-model downloading to the core caching layer.
    */
-  async downloadModel(): Promise<string> {
-    return this.#cacheService.downloadModel();
+  async downloadAllModels(): Promise<void> {
+    return this.#cacheService.downloadAllModels();
   }
 }

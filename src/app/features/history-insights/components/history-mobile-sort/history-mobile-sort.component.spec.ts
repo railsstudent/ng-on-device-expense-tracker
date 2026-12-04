@@ -1,6 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HistoryMobileSortComponent } from './history-mobile-sort.component';
-import { TableSortState, HeaderConfig } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type {
+  TableSortState,
+  HeaderConfig,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
 
 describe('HistoryMobileSortComponent', () => {
   let component: HistoryMobileSortComponent;

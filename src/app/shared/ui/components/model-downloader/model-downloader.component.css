@@ -46,29 +46,52 @@
   }
 }
 
-.progress-zone {
-  @apply flex items-center gap-4;
+.models-list {
+  @apply flex flex-col gap-3;
 }
 
-/* Circular Loading Progress Ring styling */
-.circular-progress {
-  @apply w-12 h-12 relative;
+.model-row {
+  @apply flex flex-col gap-1.5;
 }
 
-.circular-svg {
-  @apply w-full h-full -rotate-90;
+.model-row-header {
+  @apply flex items-center justify-between gap-3;
 }
 
-.circle-bg {
-  @apply fill-none stroke-slate-200 stroke-[3.8];
-}
-
-.circle-fill {
-  @apply fill-none stroke-indigo-600 stroke-[3.8] rounded-full transition-[stroke-dasharray] duration-300;
+.model-row-status {
+  @apply shrink-0;
 }
 
 .percentage-text {
-  @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-mono text-[11px] font-semibold text-slate-950;
+  @apply font-mono text-xs font-semibold text-slate-950;
+}
+
+.status-pill {
+  @apply font-sans text-[11px] font-medium text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full;
+}
+
+.status-pill-cached {
+  @apply text-emerald-700 bg-emerald-100;
+}
+
+.status-pill-error {
+  @apply text-rose-700 bg-rose-100;
+}
+
+.progress-bar-track {
+  @apply w-full h-2 bg-slate-200 rounded-full overflow-hidden;
+}
+
+.progress-bar-fill {
+  @apply h-full bg-indigo-600 rounded-full transition-[width] duration-300;
+}
+
+.progress-bar-cached {
+  @apply bg-emerald-500;
+}
+
+.progress-bar-error {
+  @apply bg-rose-500;
 }
 
 .progress-info {

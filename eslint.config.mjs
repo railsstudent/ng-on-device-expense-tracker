@@ -16,6 +16,12 @@ export default defineConfig([
       tseslint.configs.stylistic,
       angular.configs.tsRecommended,
     ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
     processor: angular.processInlineTemplates,
     rules: {
       '@angular-eslint/directive-selector': [
@@ -75,21 +81,23 @@ export default defineConfig([
           },
         },
       ],
+      '@typescript-eslint/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
+      'no-continue': 'error',
+      'require-await': 'off',
+      '@typescript-eslint/require-await': ['error'],
+      'no-magic-numbers': 'off',
+      '@typescript-eslint/no-magic-numbers': ['error', { ignoreArrayIndexes: true, ignore: [0, 1, 2] }],
+      '@typescript-eslint/no-floating-promises': ['error'],
+      'no-void': ['error'],
+      '@typescript-eslint/no-non-null-assertion': ['error']
     },
-    '@typescript-eslint/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
-    'no-continue': 'error',
-    'require-await': 'off',
-    '@typescript-eslint/require-await': ['error'],
-    'no-magic-numbers': 'off',
-    '@typescript-eslint/no-magic-numbers': ['error', { ignoreArrayIndexes: true, ignore: [0, 1, 2] }],
-    '@typescript-eslint/no-floating-promises': ['error'],
-    'no-void': ['error'],
-    '@typescript-eslint/no-non-null-assertion': ['error']
   },
   {
     files: ['**/*.spec.ts'],
     rules: {
       'max-lines-per-function': 'off',
+      '@typescript-eslint/no-magic-numbers': 'off',
+
     },
   },
   {

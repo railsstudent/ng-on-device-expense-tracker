@@ -1,4 +1,7 @@
-import { AiChatState, StatusConfig } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type {
+  AiChatState,
+  StatusConfig,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
 import { Component, input } from '@angular/core';
 
 @Component({

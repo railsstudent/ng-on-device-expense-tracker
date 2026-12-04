@@ -1,9 +1,17 @@
-import { HeaderConfig, TableSortState } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type {
+  HeaderConfig,
+  TableSortState,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
 import { HistoryMobileSortComponent } from '@/features/history-insights/components/history-mobile-sort/history-mobile-sort.component';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { HistoryResultTableService } from './services/history-result-table.service';
+
+const PAGE_SIZE_SMALL = 5;
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_MEDIUM = 20;
+const PAGE_SIZE_LARGE = 50;
 
 @Component({
   selector: 'app-history-result-table',
@@ -20,7 +28,7 @@ export class HistoryResultTableComponent {
 
   readonly deleteRequest = output<Expense>();
 
-  readonly pageSizes = [5, 10, 20, 50];
+  readonly pageSizes = [PAGE_SIZE_SMALL, DEFAULT_PAGE_SIZE, PAGE_SIZE_MEDIUM, PAGE_SIZE_LARGE];
 
   readonly headers: HeaderConfig[] = [
     { key: 'merchantName', label: 'Merchant / 商家' },
@@ -33,7 +41,7 @@ export class HistoryResultTableComponent {
   readonly sortState = signal<TableSortState>({ column: '', direction: 'none' });
 
   // Local state signal for page size
-  readonly pageSize = signal(10);
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
 
   // Derive and sort expenses internally (Rule 5)
   readonly sortedExpenses = computed(() => this.#tableService.sortExpenses(this.expenses(), this.sortState()));

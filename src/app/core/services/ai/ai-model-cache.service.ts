@@ -1,30 +1,52 @@
 import FileProxyCache from '@/assets/FileProxyCache.min.js';
-import { AI_CACHE_NAME, DEFAULT_MODEL_FILENAME, GEMMA_MODEL_URL } from '@/core/consts/ai-model.const';
+import type { AiModelId } from '@/core/consts/ai-model.const';
+import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS, DEFAULT_MODEL_ID } from '@/core/consts/ai-model.const';
 import { CACHE_STORAGE, WINDOW } from '@/core/consts/window.const';
-import { createCachedState, createDownloadingState, createNotDownloadedState } from '@/core/utils/cache-state.utils';
+import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
+import type { CacheState } from '@/core/services/ai/cache-state.interface';
+import {
+  createCachedState,
+  createDownloadingState,
+  createErrorState,
+  createNotDownloadedState,
+} from '@/core/utils/cache-state.utils';
 import { sha256 } from '@/core/utils/crypto.utils';
 import { parseProgressPercentage } from '@/core/utils/progress.utils';
-import { CacheState } from '@/shared/interfaces/cache-state.interface';
 import { computed, inject, Service, signal } from '@angular/core';
+
+const MODEL_IDS = Object.values(AI_MODEL_IDS);
+
+function createInitialStates(): Record<AiModelId, CacheState> {
+  return {
+    [AI_MODEL_IDS.GEMMA_4]: createNotDownloadedState(),
+    [AI_MODEL_IDS.EMBEDDING_GEMMA_2]: createNotDownloadedState(),
+  };
+}
 
 @Service()
 export class AiModelCacheService {
   readonly #window = inject(WINDOW);
   readonly #cacheStorage = inject(CACHE_STORAGE);
 
-  // Reference to our centralized model URL
-  readonly #modelUrl = GEMMA_MODEL_URL;
-
-  // Single unified backing signal for cache state
-  readonly #state = signal<CacheState>(createNotDownloadedState());
+  // Unified backing signal tracking cache state per model ID
+  readonly #states = signal<Record<AiModelId, CacheState>>(createInitialStates());
 
   // Promise-Init Lock: tracks the background startup cache storage inspection
   readonly #initPromise: Promise<void>;
 
-  // Public read-only computed signals (fully backward-compatible with UI templates)
-  readonly status = computed(() => this.#state().status);
+  // Public read-only computed signals for multi-model UI and consumers
+  readonly models = computed<AiModelCacheItem[]>(() =>
+    MODEL_IDS.map((id) => ({
+      id,
+      state: this.#states()[id],
+    })),
+  );
 
-  readonly progress = computed(() => this.#state().progress);
+  readonly allCached = computed(() => MODEL_IDS.every((id) => this.#states()[id].status === 'cached'));
+
+  readonly isAnyDownloading = computed(() => MODEL_IDS.some((id) => this.#states()[id].status === 'downloading'));
+
+  readonly hasAnyError = computed(() => MODEL_IDS.some((id) => this.#states()[id].status === 'error'));
 
   constructor() {
     // Standard Angular-native check: only run cache setup and storage inspection in browser environments
@@ -37,18 +59,43 @@ export class AiModelCacheService {
     }
   }
 
+  private updateModelState(id: AiModelId, state: CacheState): void {
+    this.#states.update((prev) => ({
+      ...prev,
+      [id]: state,
+    }));
+  }
+
   /**
-   * Handles chunk-by-chunk download progress updates.
+   * Handles chunk-by-chunk download progress updates for a specific model.
    */
-  private handleDownloadProgress(textUpdate: string): void {
+  private handleDownloadProgress(id: AiModelId, textUpdate: string): void {
     const percent = parseProgressPercentage(textUpdate);
     if (percent !== null) {
-      this.#state.set(createDownloadingState(percent));
+      this.updateModelState(id, createDownloadingState(percent));
     }
   }
 
   /**
-   * Checks the Cache Storage on startup to see if the model has already been saved.
+   * Checks whether a single model's sharded weights exist in Cache Storage.
+   */
+  private async isModelSavedInCache(cache: Cache, id: AiModelId): Promise<boolean> {
+    const modelUrl = AI_MODEL_URLS[id];
+    const hash = await sha256(modelUrl, this.#window);
+    const hashKey = hash ?? id;
+    const metadata = await cache.match(hashKey);
+
+    if (!metadata) {
+      return false;
+    }
+
+    const text = await metadata.text();
+    const shards = Number(text);
+    return shards > 0;
+  }
+
+  /**
+   * Checks the Cache Storage on startup for every configured model in parallel.
    */
   private async checkInitialCacheState(): Promise<void> {
     if (!this.#cacheStorage) {
@@ -56,46 +103,39 @@ export class AiModelCacheService {
         'Cache Storage is not supported or available in this environment. ' +
           'Local AI model caching will be unavailable.',
       );
-      this.#state.set(createNotDownloadedState());
+      this.#states.set(createInitialStates());
       return;
     }
 
     try {
       const cache = await this.#cacheStorage.open(AI_CACHE_NAME);
-      const hash = await sha256(this.#modelUrl, this.#window);
-      const hashKey = hash ?? DEFAULT_MODEL_FILENAME;
+      const entries = await Promise.all(
+        MODEL_IDS.map(async (id) => {
+          const isCached = await this.isModelSavedInCache(cache, id);
+          return [id, isCached ? createCachedState() : createNotDownloadedState()] as const;
+        }),
+      );
 
-      // Match the exact metadata file (hash itself)
-      const metadata = await cache.match(hashKey);
-
-      if (metadata) {
-        const text = await metadata.text();
-        console.log('Local AI Cache Metadata Shards Count:', text);
-        const shards = parseInt(text, 10);
-        if (shards > 0) {
-          this.#state.set(createCachedState());
-          return;
-        }
-      }
-
-      this.#state.set(createNotDownloadedState());
+      this.#states.set(Object.fromEntries(entries) as Record<AiModelId, CacheState>);
     } catch (err) {
       console.error('Error checking initial model cache status:', err);
-      this.#state.set(createNotDownloadedState());
+      this.#states.set(createInitialStates());
     }
   }
 
   /**
-   * Downloads and caches the model using the local vendored FileProxyCache library.
-   * Updates progress signals in real-time.
+   * Downloads and caches a model by ID using the local vendored FileProxyCache library.
+   * Updates per-model progress signals in real-time.
    */
-  async downloadModel(): Promise<string> {
+  async downloadModel(id: AiModelId = DEFAULT_MODEL_ID): Promise<string> {
     // 1. Await background initialization to prevent race conditions
     await this.#initPromise;
 
+    const modelUrl = AI_MODEL_URLS[id];
+
     // 2. Short-circuit: if already cached, skip heavy downloads entirely
-    if (this.#state().status === 'cached') {
-      const cachedUrl = await this.getModelUrl();
+    if (this.#states()[id].status === 'cached') {
+      const cachedUrl = await this.getModelUrl(id);
       if (cachedUrl) {
         return cachedUrl;
       }
@@ -105,36 +145,56 @@ export class AiModelCacheService {
       throw new Error('Cache Storage is not supported in this environment.');
     }
 
-    this.#state.set(createDownloadingState(0));
+    this.updateModelState(id, createDownloadingState(0));
 
     try {
-      // Execute the local cache proxy loader with our progress callback
-      const localBlobUrl = await FileProxyCache.loadFromURL(this.#modelUrl, (textUpdate: string) =>
-        this.handleDownloadProgress(textUpdate),
+      // Execute the local cache proxy loader with our per-model progress callback
+      const localBlobUrl = await FileProxyCache.loadFromURL(modelUrl, (textUpdate: string) =>
+        this.handleDownloadProgress(id, textUpdate),
       );
 
-      this.#state.set(createCachedState());
+      if (!localBlobUrl) {
+        throw new Error(`Failed to download and cache model "${id}".`);
+      }
+
+      this.updateModelState(id, createCachedState());
 
       return localBlobUrl;
     } catch (err) {
-      console.error('Error downloading and caching AI model weights:', err);
-      this.#state.set(createNotDownloadedState());
+      console.error(`Error downloading and caching AI model "${id}":`, err);
+      this.updateModelState(id, createErrorState());
       throw err;
     }
   }
 
   /**
-   * Fast getter to retrieve the cached model's local blob URL if it exists.
+   * Downloads and caches all un-cached models in parallel.
+   * Preserves successfully cached models if another model fails.
    */
-  async getModelUrl(): Promise<string | null> {
+  async downloadAllModels(): Promise<void> {
+    await this.#initPromise;
+
+    const pendingIds = MODEL_IDS.filter((id) => this.#states()[id].status !== 'cached');
+    const results = await Promise.allSettled(pendingIds.map((id) => this.downloadModel(id)));
+    const firstRejection = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+
+    if (firstRejection) {
+      throw firstRejection.reason;
+    }
+  }
+
+  /**
+   * Fast getter to retrieve a cached model's local blob URL by ID if it exists.
+   */
+  async getModelUrl(id: AiModelId = DEFAULT_MODEL_ID): Promise<string | null> {
     // Await background initialization to ensure the cache state is correct
     await this.#initPromise;
 
-    if (this.#state().status === 'cached') {
+    if (this.#states()[id].status === 'cached') {
       try {
-        return await FileProxyCache.loadFromURL(this.#modelUrl);
+        return await FileProxyCache.loadFromURL(AI_MODEL_URLS[id]);
       } catch (err) {
-        console.error('Error loading model from local cache:', err);
+        console.error(`Error loading model "${id}" from local cache:`, err);
         return null;
       }
     }

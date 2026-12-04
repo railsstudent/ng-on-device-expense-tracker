@@ -1,4 +1,4 @@
-import { Conversation } from '@litert-lm/core';
+import type { Conversation } from '@litert-lm/core';
 
 /**
  * Safely deletes a LiteRT-LM conversation session from VRAM/RAM, catching and logging any errors.

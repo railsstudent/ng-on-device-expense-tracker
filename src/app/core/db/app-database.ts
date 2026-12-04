@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 import Dexie, { type Table } from 'dexie';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 
 /**
  * AppDatabase class: Dexie-based schema definition.

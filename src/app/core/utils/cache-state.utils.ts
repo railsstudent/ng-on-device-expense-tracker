@@ -1,4 +1,4 @@
-import { CacheState } from '@/shared/interfaces/cache-state.interface';
+import type { CacheState } from '@/core/services/ai/cache-state.interface';
 
 /**
  * Creates a state representing a fully cached model.
@@ -23,5 +23,10 @@ export const createDownloadingState = (progress: number): CacheState => ({
  */
 export const createNotDownloadedState = (): CacheState => ({
   status: 'not-downloaded',
+  progress: 0,
+});
+
+export const createErrorState = (): CacheState => ({
+  status: 'error',
   progress: 0,
 });

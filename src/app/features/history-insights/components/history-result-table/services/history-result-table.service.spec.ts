@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { HistoryResultTableService } from './history-result-table.service';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 
 describe('HistoryResultTableService', () => {
   let service: HistoryResultTableService;

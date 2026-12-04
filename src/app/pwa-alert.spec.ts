@@ -1,6 +1,8 @@
 import '@angular/compiler';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal, WritableSignal } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import type { WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { PwaAlertComponent } from './pwa-alert';
 import { PwaService } from '@/core/services/pwa.service';

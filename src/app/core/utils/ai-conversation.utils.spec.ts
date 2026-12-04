@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { safeDeleteConversation } from './ai-conversation.utils';
-import { Conversation } from '@litert-lm/core';
+import type { Conversation } from '@litert-lm/core';
 
 describe('ai-conversation.utils', () => {
   describe('safeDeleteConversation', () => {

@@ -24,13 +24,15 @@ function getWordStem(word: string): string {
   return stemmer(clean);
 }
 
+const MIN_QUERY_LENGTH = 3;
+
 /**
  * Validates a user's prompt query to ensure it is safe (non-toxic) and relevant to financial analytics.
  * Executed as a fast client-side check to prevent redundant WebGPU prefilling execution.
  */
 export function isQuerySafeAndRelevant(query: string): boolean {
   const normalized = query.toLowerCase().trim();
-  if (normalized.length < 3) {
+  if (normalized.length < MIN_QUERY_LENGTH) {
     return false;
   }
 

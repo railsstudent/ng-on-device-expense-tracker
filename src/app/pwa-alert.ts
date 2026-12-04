@@ -32,7 +32,7 @@ export class PwaAlertComponent {
     this.isDismissed.set(true);
   }
 
-  reloadApp(): void {
-    this.#pwaService.reloadApp();
+  async reloadApp(): Promise<void> {
+    await this.#pwaService.reloadApp();
   }
 }

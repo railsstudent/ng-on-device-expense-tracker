@@ -1,6 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { TableSortState, HeaderConfig } from '@/features/history-insights/interfaces/history-insights-state.interface';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type {
+  TableSortState,
+  HeaderConfig,
+} from '@/features/history-insights/interfaces/history-insights-state.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 
 @Component({
   selector: 'app-history-mobile-sort',

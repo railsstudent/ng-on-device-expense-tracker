@@ -1,4 +1,4 @@
-import { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
+import type { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 
 export interface CategoryDefinition {
   key: CanonicalExpenseCategory;

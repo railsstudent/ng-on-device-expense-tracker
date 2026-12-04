@@ -1,5 +1,3 @@
-@let progressText = `${downloadProgress()}%`;
-
 <div class="model-status-card">
   <div class="card-header">
     <div class="header-title">
@@ -9,39 +7,55 @@
     <span class="material-symbols-outlined status-icon">visibility_off</span>
   </div>
 
-  @if (!isDownloaded()) {
+  @if (!isAllDownloaded()) {
     <div class="status-box">
-      <div class="progress-zone">
-        <!-- Circular Loading Ring -->
-        <div class="circular-progress">
-          <svg viewBox="0 0 36 36" class="circular-svg">
-            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-            <path
-              class="circle-fill"
-              [attr.stroke-dasharray]="downloadProgress() + ', 100'"
-              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-            />
-          </svg>
-          <div class="percentage-text">{{ progressText }}</div>
-        </div>
+      <div class="models-list">
+        @for (item of models(); track item.id) {
+          <div class="model-row">
+            <div class="model-row-header">
+              <div class="model-name">{{ item.id }}</div>
+              <div class="model-row-status">
+                @if (item.state.status === 'cached') {
+                  <span class="status-pill status-pill-cached">Cached</span>
+                } @else if (item.state.status === 'downloading') {
+                  <span class="percentage-text">{{ item.state.progress }}%</span>
+                } @else if (item.state.status === 'error') {
+                  <span class="status-pill status-pill-error">Failed</span>
+                } @else {
+                  <span class="status-pill">Ready</span>
+                }
+              </div>
+            </div>
 
-        <div class="progress-info">
-          <div class="model-name">Gemma 4 Vision</div>
-          @if (isDownloading()) {
-            <div class="downloading-text">Downloading...</div>
-          } @else {
-            <div class="downloading-text">Ready to download</div>
-          }
-        </div>
+            <div
+              class="progress-bar-track"
+              role="progressbar"
+              [attr.aria-label]="item.id + ' download progress'"
+              [attr.aria-valuenow]="item.state.progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div
+                class="progress-bar-fill"
+                [class.progress-bar-cached]="item.state.status === 'cached'"
+                [class.progress-bar-error]="item.state.status === 'error'"
+                [style.width.%]="item.state.progress"
+              ></div>
+            </div>
+          </div>
+        }
       </div>
 
       <button class="download-button" (click)="startDownload()" [disabled]="isDownloadDisabled() || isDownloading()">
         @if (isDownloading()) {
           <span class="material-symbols-outlined rotating">sync</span>
-          DOWNLOADING MODEL...
+          DOWNLOADING MODELS...
+        } @else if (hasError()) {
+          <span class="material-symbols-outlined">refresh</span>
+          RETRY DOWNLOAD
         } @else {
           <span class="material-symbols-outlined">cloud_download</span>
-          DOWNLOAD FULL MODEL
+          DOWNLOAD ALL MODELS
         }
       </button>
     </div>
@@ -51,8 +65,8 @@
       <div class="active-badge">
         <span class="material-symbols-outlined check-icon">check_circle</span>
         <div class="active-info">
-          <div class="active-title">Gemma 4 Active</div>
-          <div class="active-desc">Local inference is fully functional &amp; offline ready.</div>
+          <div class="active-title">Local AI Models Active</div>
+          <div class="active-desc">On-device inference &amp; guardrails are fully functional &amp; offline ready.</div>
         </div>
       </div>
     </div>

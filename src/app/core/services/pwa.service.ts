@@ -51,11 +51,11 @@ export class PwaService {
     }
   }
 
-  reloadApp(): void {
+  async reloadApp(): Promise<void> {
     if (this.#win) {
       if (this.#swUpdate.isEnabled) {
         try {
-          this.#swUpdate.activateUpdate();
+          await this.#swUpdate.activateUpdate();
         } catch (error) {
           console.error('Failed to activate service worker update:', error);
         }

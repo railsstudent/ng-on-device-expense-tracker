@@ -4,7 +4,7 @@ import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistoryInsightsService } from '@/features/history-insights/components/history-insights/services/history-insights.service';
 import { DatabaseService } from '@/core/services/database.service';
 import { InsightService } from '@/core/services/ai/insight.service';
-import { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 
 describe('HistoryInsightsService', () => {
   let service: HistoryInsightsService;
@@ -22,6 +22,7 @@ describe('HistoryInsightsService', () => {
     status: vi.fn().mockReturnValue('ready'),
     error: vi.fn().mockReturnValue(null),
     streamInsights: vi.fn().mockImplementation(async function* () {
+      await Promise.resolve();
       yield {
         insights: [{ title: 'Trend Found', message: 'Office spending is higher.', type: 'trend' }],
       } as InsightsResponse;

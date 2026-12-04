@@ -1,11 +1,12 @@
 import '@angular/compiler';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import HistoryInsightsComponent from './history-insights.component';
 import { HistoryInsightsService } from './services/history-insights.service';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { Insight } from '@/shared/interfaces/insight.interface';
-import { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { Insight } from '@/shared/interfaces/insight.interface';
+import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('HistoryInsightsComponent', () => {
@@ -21,6 +22,7 @@ describe('HistoryInsightsComponent', () => {
     ]),
     deleteExpense: vi.fn().mockResolvedValue(undefined),
     streamInsights: vi.fn().mockImplementation(async function* () {
+      await Promise.resolve();
       yield {
         insights: [{ title: 'Coffee Spend', message: 'You spent 8.50 on coffee.', type: 'saving' }],
       } as InsightsResponse;
@@ -100,6 +102,7 @@ describe('HistoryInsightsComponent', () => {
       component.streamingResponse.set({ insights: [initialInsight] });
 
       mockService.streamInsights.mockImplementationOnce(async function* () {
+        await Promise.resolve();
         yield { insights: [{ title: 'Second Query', message: 'Step 1', type: 'trend' }] } as InsightsResponse;
         yield {
           insights: [

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -52,12 +52,12 @@
 
 ## Acceptance Criteria
 
-- [ ] `CacheStatus` includes `'error'` and `createErrorState()` returns `{ status: 'error', progress: 0 }`.
-- [ ] `AI_MODEL_IDS`, `AiModelId`, `AI_MODEL_URLS` (`id -> url` only), and `AiModelCacheItem` (`{ id, state }`) are defined for `gemma-4` and `embedding-gemma-2`.
-- [ ] `AiModelCacheService` inspects all configured models on startup in parallel and exposes `models`, `allCached`, `isAnyDownloading`, and `hasAnyError`.
-- [ ] `downloadModel(id)` throws and sets only that model to `'error'` when `FileProxyCache.loadFromURL` returns `null`.
-- [ ] `downloadAllModels()` skips already-cached models, runs pending downloads in parallel via `Promise.allSettled`, preserves cached models on partial failure, and rejects if any download failed.
-- [ ] `getModelUrl(id)` returns the cached `blob:` URL for the requested `AiModelId` (or `null` if not cached).
-- [ ] Unit tests for `AiModelCacheService` cover all behaviors above and pass.
+- [x] `CacheStatus` includes `'error'` and `createErrorState()` returns `{ status: 'error', progress: 0 }`.
+- [x] `AI_MODEL_IDS`, `AiModelId`, `AI_MODEL_URLS` (`id -> url` only), and `AiModelCacheItem` (`{ id, state }`) are defined for `gemma-4` and `embedding-gemma-2`.
+- [x] `AiModelCacheService` inspects all configured models on startup in parallel and exposes `models`, `allCached`, `isAnyDownloading`, and `hasAnyError`.
+- [x] `downloadModel(id)` throws and sets only that model to `'error'` when `FileProxyCache.loadFromURL` returns `null`.
+- [x] `downloadAllModels()` skips already-cached models, runs pending downloads in parallel via `Promise.allSettled`, preserves cached models on partial failure, and rejects if any download failed.
+- [x] `getModelUrl(id)` returns the cached `blob:` URL for the requested `AiModelId` (or `null` if not cached).
+- [x] Unit tests for `AiModelCacheService` cover all behaviors above and pass.
 
 ## Comments

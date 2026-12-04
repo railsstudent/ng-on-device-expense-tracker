@@ -1,6 +1,6 @@
 import { InsightService } from '@/core/services/ai/insight.service';
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 import { inject, injectAsync, onIdle, Service } from '@angular/core';
 
 @Service()

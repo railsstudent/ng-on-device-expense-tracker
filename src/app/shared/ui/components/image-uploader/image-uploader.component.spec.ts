@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ImageUploaderComponent } from './image-uploader.component';
 import { MAX_IMAGE_SIZE_BYTES, SIZE_KB, SIZE_MB } from './consts/image-uploader.const';
 import { calculateFileSize } from './utils/file.utils';

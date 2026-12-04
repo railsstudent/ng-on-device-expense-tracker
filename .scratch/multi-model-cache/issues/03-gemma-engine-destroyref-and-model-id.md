@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Multi-Model Catalog & `AiModelCacheService` (can run in parallel with 02).
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -15,9 +15,7 @@
    - Inject `DestroyRef` (`readonly #destroyRef = inject(DestroyRef);`) and register cleanup in the constructor:
      ```ts
      constructor() {
-       this.#destroyRef.onDestroy(() => {
-         void this.deleteEngine();
-       });
+       this.#destroyRef.onDestroy(() => this.deleteEngine());
      }
      ```
 3. **Update Unit Tests:**
@@ -26,8 +24,8 @@
 
 ## Acceptance Criteria
 
-- [ ] `GemmaEngineService` calls `cacheService.getModelUrl(AI_MODEL_IDS.GEMMA_4)`.
-- [ ] `GemmaEngineService` no longer implements `OnDestroy` or defines `ngOnDestroy()`, and instead registers `deleteEngine()` via `DestroyRef.onDestroy(...)` in its constructor.
-- [ ] `GemmaEngineService` unit tests pass, along with `npm run lint`, `npm run test:once`, and `npm run build`.
+- [x] `GemmaEngineService` calls `cacheService.getModelUrl(AI_MODEL_IDS.GEMMA_4)`.
+- [x] `GemmaEngineService` no longer implements `OnDestroy` or defines `ngOnDestroy()`, and instead registers `deleteEngine()` via `DestroyRef.onDestroy(...)` in its constructor.
+- [x] `GemmaEngineService` unit tests pass, along with `npm run lint`, `npm run test:once`, and `npm run build`.
 
 ## Comments

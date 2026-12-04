@@ -1,6 +1,6 @@
-import { Expense } from '@/shared/interfaces/expense.interface';
-import { ExtremeExpense } from '@/shared/interfaces/extreme-expense.interface';
-import { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import type { ExtremeExpense } from '@/shared/interfaces/extreme-expense.interface';
+import type { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
 import { formatCurrency } from '@/core/utils/math.utils';
 
 /**

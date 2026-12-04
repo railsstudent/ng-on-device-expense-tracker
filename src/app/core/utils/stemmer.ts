@@ -82,6 +82,9 @@ function stemStep1A(stem: string): string {
   return s;
 }
 
+const DROP_LAST_CHAR_INDEX = -1;
+const MIN_STEM_WORD_LENGTH = 3;
+
 function stemEdOrIng(s: string): string {
   const matches = s.match(SFX_ED_OR_ING);
   if (matches && VOWEL_IN_STEM.test(matches[1])) {
@@ -91,7 +94,7 @@ function stemEdOrIng(s: string): string {
     } else if (stemPart.length > 1 && stemPart.charAt(stemPart.length - 1) === stemPart.charAt(stemPart.length - 2)) {
       const lastChar = stemPart.charAt(stemPart.length - 1);
       if (lastChar !== 'l' && lastChar !== 's' && lastChar !== 'z') {
-        stemPart = stemPart.slice(0, -1);
+        stemPart = stemPart.slice(0, DROP_LAST_CHAR_INDEX);
       }
     } else if (CONSONANT_LIKE.test(stemPart)) {
       stemPart += 'e';
@@ -204,7 +207,7 @@ function stemStep5(stem: string): string {
 
   // STEP 5B: Double L stripping
   if (SFX_LL.test(s) && GT1.test(s)) {
-    s = s.slice(0, -1);
+    s = s.slice(0, DROP_LAST_CHAR_INDEX);
   }
 
   return s;
@@ -222,7 +225,7 @@ const stemSteps4And5 = pipe(stemStep4, stemStep5);
 export function stemmer(value: string): string {
   const word = value.toLowerCase().replace(/[^a-z]/g, '');
 
-  if (word.length < 3) {
+  if (word.length < MIN_STEM_WORD_LENGTH) {
     return word;
   }
 

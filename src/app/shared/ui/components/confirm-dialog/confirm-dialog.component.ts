@@ -1,4 +1,5 @@
-import { Component, ElementRef, viewChild, output } from '@angular/core';
+import type { ElementRef } from '@angular/core';
+import { Component, viewChild, output } from '@angular/core';
 
 @Component({
   selector: 'app-confirm-dialog',

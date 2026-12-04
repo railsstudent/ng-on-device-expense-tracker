@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { InsightService } from './insight.service';
 import { GemmaEngineService } from './gemma-engine.service';
-import { Expense } from '@/shared/interfaces/expense.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 
 describe('InsightService', () => {
   let service: InsightService;
@@ -11,6 +11,7 @@ describe('InsightService', () => {
   const mockConversation = {
     sendMessage: vi.fn().mockResolvedValue({}),
     sendMessageStreaming: vi.fn().mockImplementation(async function* () {
+      await Promise.resolve();
       yield { content: '{"insights": []}' };
     }),
     delete: vi.fn().mockResolvedValue(undefined),

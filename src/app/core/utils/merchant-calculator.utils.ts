@@ -1,10 +1,12 @@
-import { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
+import type { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
 import { formatCurrency } from '@/core/utils/math.utils';
+
+const DEFAULT_TOP_MERCHANTS_LIMIT = 5;
 
 /**
  * Helper to retrieve the top keys from a record, sorted descending by their values.
  */
-function getTopKeys(record: Record<string, number>, limit = 5): string[] {
+function getTopKeys(record: Record<string, number>, limit = DEFAULT_TOP_MERCHANTS_LIMIT): string[] {
   return Object.keys(record)
     .sort((a, b) => record[b] - record[a])
     .slice(0, limit);

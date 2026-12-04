@@ -1,6 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ReviewFormComponent } from './review-form.component';
-import { ExtractedExpense } from '@/shared/interfaces/expense.interface';
+import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
 
 describe('ReviewFormComponent', () => {
   let component: ReviewFormComponent;
