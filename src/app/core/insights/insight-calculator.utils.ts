@@ -1,9 +1,7 @@
-import { calculatePercentage, formatCurrency } from '@/core/insights/math.utils';
-import type { AggregationContext, DailyTrendEntry, DayOfWeek } from '@/shared/interfaces/aggregation-context.interface';
-import { createInitialContext } from '@/shared/interfaces/aggregation-context.interface';
-import type { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
 import type { CanonicalExpenseCategory, Expense } from '@/shared/interfaces/expense.interface';
+import type { CategoryMetrics, AggregationContext, DailyTrendEntry, DayOfWeek } from './aggregation-context.interface';
 import { buildExtremes, updateExtremes } from './extreme-calculator.utils';
+import { calculatePercentage, formatCurrency } from './math.utils';
 import { buildMostFrequentMerchants, buildTopMerchants } from './merchant-calculator.utils';
 import { buildTemporalTrends } from './temporal-calculator.utils';
 
@@ -75,6 +73,24 @@ function accumulateMetrics(
 ): void {
   totals[key] = (totals[key] || 0) + amount;
   counts[key] = (counts[key] || 0) + 1;
+}
+
+/**
+ * Creates an empty/default aggregation context structure.
+ */
+function createInitialContext(): AggregationContext {
+  return {
+    totalSpending: 0,
+    categoryTotals: {},
+    categoryCounts: {},
+    merchantTotals: {},
+    merchantCounts: {},
+    monthlyTotals: {},
+    dayOfWeekSpending: {},
+    highestTx: null,
+    lowestTx: null,
+    dailyTrends: {},
+  };
 }
 
 /**

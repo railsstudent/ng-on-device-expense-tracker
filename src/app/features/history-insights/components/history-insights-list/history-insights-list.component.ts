@@ -1,5 +1,5 @@
 import type { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';
-import type { Insight } from '@/shared/interfaces/insight.interface';
+import type { Insight } from '@/core/insights/insights-response.interface';
 import { Component, computed, input } from '@angular/core';
 
 @Component({

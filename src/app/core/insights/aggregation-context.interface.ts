@@ -1,12 +1,16 @@
-import type { Expense, CanonicalExpenseCategory } from './expense.interface';
-import type { CategoryMetrics } from './category-metrics.interface';
-
+import type { Expense, CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
 
 /**
  * Represents a date string formatted as YYYY-MM-DD.
  */
 export type DateKey = string;
+
+export interface CategoryMetrics {
+  totalSpending: number;
+  percentageOfTotal: number;
+  transactionCount: number;
+}
 
 export interface DailyTrendEntry {
   totalSpending: number;
@@ -25,22 +29,4 @@ export interface AggregationContext {
   highestTx: Expense | null;
   lowestTx: Expense | null;
   dailyTrends: Record<DateKey, DailyTrendEntry>;
-}
-
-/**
- * Creates an empty/default aggregation context structure.
- */
-export function createInitialContext(): AggregationContext {
-  return {
-    totalSpending: 0,
-    categoryTotals: {},
-    categoryCounts: {},
-    merchantTotals: {},
-    merchantCounts: {},
-    monthlyTotals: {},
-    dayOfWeekSpending: {},
-    highestTx: null,
-    lowestTx: null,
-    dailyTrends: {},
-  };
 }

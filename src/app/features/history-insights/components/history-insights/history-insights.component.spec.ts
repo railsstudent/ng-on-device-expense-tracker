@@ -5,8 +5,7 @@ import { describe, beforeEach, it, expect, vi } from 'vitest';
 import HistoryInsightsComponent from './history-insights.component';
 import { HistoryInsightsService } from './services/history-insights.service';
 import type { Expense } from '@/shared/interfaces/expense.interface';
-import type { Insight } from '@/shared/interfaces/insight.interface';
-import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { Insight, InsightsResponse } from '@/core/insights/insights-response.interface';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('HistoryInsightsComponent', () => {

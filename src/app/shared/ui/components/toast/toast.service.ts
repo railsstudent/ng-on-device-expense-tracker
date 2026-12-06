@@ -1,7 +1,7 @@
-import { inject, Service, signal } from '@angular/core';
-import type { ToastMessage, ToastType } from '@/shared/interfaces/toast.interface';
 import { WINDOW } from '@/core/tokens/window.const';
+import { inject, Service, signal } from '@angular/core';
 import { timer } from 'rxjs';
+import type { ToastMessage, ToastType } from './toast.interface';
 
 const DEFAULT_TOAST_DURATION_MS = 3000;
 const ERROR_TOAST_DURATION_MS = 4000;

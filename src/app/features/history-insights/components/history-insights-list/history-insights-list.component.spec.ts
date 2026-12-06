@@ -1,10 +1,10 @@
+import type { Insight } from '@/core/insights/insights-response.interface';
 import '@angular/compiler';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { describe, beforeEach, it, expect } from 'vitest';
-import { HistoryInsightsListComponent } from './history-insights-list.component';
-import type { Insight } from '@/shared/interfaces/insight.interface';
 import { By } from '@angular/platform-browser';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { HistoryInsightsListComponent } from './history-insights-list.component';
 
 describe('HistoryInsightsListComponent', () => {
   let fixture: ComponentFixture<HistoryInsightsListComponent>;

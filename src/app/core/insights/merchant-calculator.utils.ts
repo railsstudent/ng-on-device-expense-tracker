@@ -1,4 +1,4 @@
-import type { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
+import type { AggregationContext } from '@/core/insights/aggregation-context.interface';
 import { formatCurrency } from '@/core/insights/math.utils';
 
 const DEFAULT_TOP_MERCHANTS_LIMIT = 5;

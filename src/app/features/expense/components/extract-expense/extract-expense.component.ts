@@ -2,7 +2,7 @@ import { ReviewFormComponent } from '@/features/expense/components/review-form/r
 import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
 import { ImageUploaderComponent } from '@/shared/ui/components/image-uploader/image-uploader.component';
 import { ModelDownloaderComponent } from '@/shared/ui/components/model-downloader/model-downloader.component';
-import { ToastService } from '@/shared/ui/components/toast/services/toast.service';
+import { ToastService } from '@/shared/ui/components/toast/toast.service';
 import { Component, inject, injectAsync, signal, viewChild } from '@angular/core';
 
 const PREVIEW_LOG_LENGTH = 50;

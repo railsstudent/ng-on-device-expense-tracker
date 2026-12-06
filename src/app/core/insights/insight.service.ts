@@ -1,7 +1,7 @@
 import { computeExpenseStatsJson } from '@/core/insights/insight-calculator.utils';
-import type { AiSessionState } from '@/shared/interfaces/ai-session-state.interface';
+import type { AiSessionState } from '@/core/insights/ai-session-state.interface';
 import type { Expense } from '@/shared/interfaces/expense.interface';
-import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { InsightsResponse } from '@/core/insights/insights-response.interface';
 import type { OnDestroy } from '@angular/core';
 import { computed, injectAsync, onIdle, Service, signal } from '@angular/core';
 import type { Conversation } from '@litert-lm/core';

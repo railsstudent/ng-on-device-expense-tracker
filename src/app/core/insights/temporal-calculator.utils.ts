@@ -4,8 +4,8 @@ import type {
   DailyTrendEntry,
   DateKey,
   DayOfWeek,
-} from '@/shared/interfaces/aggregation-context.interface';
-import type { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';
+  CategoryMetrics,
+} from '@/core/insights/aggregation-context.interface';
 import type { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 
 const DAYS_OF_WEEK: DayOfWeek[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

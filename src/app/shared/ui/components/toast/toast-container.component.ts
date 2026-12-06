@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ToastService } from '@/shared/ui/components/toast/services/toast.service';
+import { ToastService } from '@/shared/ui/components/toast/toast.service';
 import { NgClass } from '@angular/common';
 
 @Component({

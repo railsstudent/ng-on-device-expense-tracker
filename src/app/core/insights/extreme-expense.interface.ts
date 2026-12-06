@@ -1,4 +1,4 @@
-import type { CanonicalExpenseCategory } from './expense.interface';
+import type { CanonicalExpenseCategory } from '@/shared/interfaces/expense.interface';
 
 /**
  * Represents standardized aggregated metrics for highest or lowest transaction extremes.

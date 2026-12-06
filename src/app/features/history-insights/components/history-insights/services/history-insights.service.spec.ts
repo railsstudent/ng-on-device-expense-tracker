@@ -4,7 +4,7 @@ import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistoryInsightsService } from '@/features/history-insights/components/history-insights/services/history-insights.service';
 import { DatabaseService } from '@/core/db/database.service';
 import { InsightService } from '@/core/insights/insight.service';
-import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
+import type { InsightsResponse } from '@/core/insights/insights-response.interface';
 
 describe('HistoryInsightsService', () => {
   let service: HistoryInsightsService;
