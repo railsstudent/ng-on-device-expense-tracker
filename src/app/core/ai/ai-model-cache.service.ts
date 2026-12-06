@@ -1,10 +1,10 @@
 import FileProxyCache from '@/assets/FileProxyCache.min.js';
-import type { AiModelId } from '@/core/consts/ai-model.const';
-import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS, DEFAULT_MODEL_ID } from '@/core/consts/ai-model.const';
+import type { AiModelId } from '@/core/ai/ai-model.const';
+import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS } from '@/core/ai/ai-model.const';
 import { WINDOW } from '@/core/consts/window.const';
-import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
-import type { CacheState } from '@/core/services/ai/cache-state.interface';
-import type { CacheStatus } from '@/core/services/ai/cache-status.type';
+import type { AiModelCacheItem } from '@/core/ai/ai-model-cache-item.interface';
+import type { CacheState } from '@/core/ai/cache-state.interface';
+import type { CacheStatus } from '@/core/ai/cache-status.type';
 import { computed, inject, Service, signal } from '@angular/core';
 
 const MODEL_IDS = Object.values(AI_MODEL_IDS);
@@ -163,7 +163,7 @@ export class AiModelCacheService {
    * Downloads and caches a model by ID using the local vendored FileProxyCache library.
    * Updates per-model progress signals in real-time.
    */
-  async downloadModel(id: AiModelId = DEFAULT_MODEL_ID): Promise<string> {
+  async downloadModel(id: AiModelId = AI_MODEL_IDS.GEMMA_4): Promise<string> {
     // 1. Await background initialization to prevent race conditions
     await this.#initPromise;
 
@@ -222,7 +222,7 @@ export class AiModelCacheService {
   /**
    * Fast getter to retrieve a cached model's local blob URL by ID if it exists.
    */
-  async getModelUrl(id: AiModelId = DEFAULT_MODEL_ID): Promise<string | null> {
+  async getModelUrl(id: AiModelId = AI_MODEL_IDS.GEMMA_4): Promise<string | null> {
     // Await background initialization to ensure the cache state is correct
     await this.#initPromise;
 

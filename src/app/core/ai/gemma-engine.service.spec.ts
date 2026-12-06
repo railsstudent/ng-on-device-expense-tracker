@@ -1,10 +1,10 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { describe, beforeEach, it, expect, vi } from 'vitest';
-import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
-import { GemmaEngineService } from '@/core/services/ai/gemma-engine.service';
-import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
 import { Engine } from '@litert-lm/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiModelCacheService } from './ai-model-cache.service';
+import { AI_MODEL_IDS } from './ai-model.const';
+import { GemmaEngineService } from './gemma-engine.service';
 
 vi.mock('@litert-lm/core');
 

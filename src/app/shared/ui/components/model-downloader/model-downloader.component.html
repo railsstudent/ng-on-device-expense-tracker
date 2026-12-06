@@ -46,7 +46,7 @@
         }
       </div>
 
-      <button class="download-button" (click)="startDownload()" [disabled]="isDownloadDisabled() || isDownloading()">
+      <button class="download-button" (click)="startDownload()" [disabled]="isDownloadDisabled()">
         @if (isDownloading()) {
           <span class="material-symbols-outlined rotating">sync</span>
           DOWNLOADING MODELS...

@@ -1,6 +1,6 @@
-import { AI_MODEL_IDS, AI_MODEL_URLS, type AiModelId } from '@/core/consts/ai-model.const';
+import { AI_MODEL_IDS, AI_MODEL_URLS, type AiModelId } from '@/core/ai/ai-model.const';
 import { WINDOW } from '@/core/consts/window.const';
-import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
+import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { ChoiceQuestion, DecisionMaker } from '@mediapipe/tasks-decision';
 import { TOXIC_WORDS } from './ai-safety.const';

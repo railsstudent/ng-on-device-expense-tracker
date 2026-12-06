@@ -1,10 +1,10 @@
+import FileProxyCache from '@/assets/FileProxyCache.min.js';
+import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
+import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS } from '@/core/ai/ai-model.const';
+import { WINDOW } from '@/core/consts/window.const';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import FileProxyCache from '@/assets/FileProxyCache.min.js';
-import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS } from '@/core/consts/ai-model.const';
-import { WINDOW } from '@/core/consts/window.const';
-import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
 
 describe('AiModelCacheService', () => {
   let mockCache: {

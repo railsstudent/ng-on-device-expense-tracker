@@ -1,11 +1,11 @@
-import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
+import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
 import { DestroyRef, Service, inject, injectAsync, onIdle } from '@angular/core';
 import { Engine } from '@litert-lm/core';
 
 @Service()
 export class GemmaEngineService {
   readonly #getCacheService = injectAsync(
-    () => import('@/core/services/ai/ai-model-cache.service').then((m) => m.AiModelCacheService),
+    () => import('@/core/ai/ai-model-cache.service').then((m) => m.AiModelCacheService),
     { prefetch: onIdle },
   );
   #engine: Engine | null = null;

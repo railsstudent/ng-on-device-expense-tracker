@@ -1,6 +1,6 @@
-import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
+import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
 import { WINDOW } from '@/core/consts/window.const';
-import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
+import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import type { ChoiceQuestion } from '@mediapipe/tasks-decision';

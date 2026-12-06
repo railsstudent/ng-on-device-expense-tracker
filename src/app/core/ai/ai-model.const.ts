@@ -8,8 +8,6 @@ export const AI_MODEL_IDS = {
   EMBEDDING_GEMMA_2: 'embedding-gemma-2',
 } as const;
 
-export const DEFAULT_MODEL_ID = AI_MODEL_IDS.GEMMA_4;
-
 export type AiModelId = (typeof AI_MODEL_IDS)[keyof typeof AI_MODEL_IDS];
 
 export const AI_MODEL_URLS: Record<AiModelId, string> = {

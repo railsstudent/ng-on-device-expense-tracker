@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { ModelDownloaderService } from './model-downloader.service';
+import { WINDOW } from '@/core/consts/window.const';
+import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
+import { Component, computed, inject } from '@angular/core';
 
 @Component({
   selector: 'app-model-downloader',
@@ -7,24 +8,30 @@ import { ModelDownloaderService } from './model-downloader.service';
   styleUrls: ['./model-downloader.component.css'],
 })
 export class ModelDownloaderComponent {
-  readonly #service = inject(ModelDownloaderService);
+  readonly #cacheService = inject(AiModelCacheService);
+  readonly #window = inject(WINDOW);
 
-  // Direct, lightweight references to the service's read-only signals (no computed wrappers)
-  protected readonly models = this.#service.models;
-  protected readonly isAllDownloaded = this.#service.isAllCached;
-  protected readonly isDownloading = this.#service.isDownloading;
-  protected readonly hasError = this.#service.hasError;
-  protected readonly isDownloadDisabled = this.#service.isDownloadDisabled;
+  // Direct, lightweight references to the cache service's read-only signals
+  protected readonly models = this.#cacheService.models;
+  protected readonly isAllDownloaded = this.#cacheService.allCached;
+  protected readonly isDownloading = this.#cacheService.isAnyDownloading;
+  protected readonly hasError = this.#cacheService.hasAnyError;
+  protected readonly isDownloadDisabled = computed(
+    () => !(this.#window?.navigator?.onLine ?? true) || this.isDownloading(),
+  );
 
   /**
    * Invokes parallel download for all configured on-device AI models.
    */
-  protected startDownload(): void {
+  protected async startDownload(): Promise<void> {
     if (this.isDownloading() || this.isAllDownloaded()) {
       return;
     }
-    this.#service.downloadAllModels().catch((err) => {
+
+    try {
+      await this.#cacheService.downloadAllModels();
+    } catch (err) {
       console.error('Failed to download model weights:', err);
-    });
+    }
   }
 }
