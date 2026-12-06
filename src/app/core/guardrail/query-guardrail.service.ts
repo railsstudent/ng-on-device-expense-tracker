@@ -1,5 +1,5 @@
 import { AI_MODEL_IDS, AI_MODEL_URLS, type AiModelId } from '@/core/ai/ai-model.const';
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { ChoiceQuestion, DecisionMaker } from '@mediapipe/tasks-decision';

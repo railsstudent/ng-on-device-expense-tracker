@@ -2,8 +2,8 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistoryInsightsService } from '@/features/history-insights/components/history-insights/services/history-insights.service';
-import { DatabaseService } from '@/core/services/database.service';
-import { InsightService } from '@/core/ai/insight.service';
+import { DatabaseService } from '@/core/db/database.service';
+import { InsightService } from '@/core/insights/insight.service';
 import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 
 describe('HistoryInsightsService', () => {

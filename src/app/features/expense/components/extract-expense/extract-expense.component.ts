@@ -15,7 +15,7 @@ const PREVIEW_LOG_LENGTH = 50;
 })
 export default class ExtractExpenseComponent {
   readonly #databaseServiceAsync = injectAsync(() =>
-    import('@/core/services/database.service').then((m) => m.DatabaseService),
+    import('@/core/db/database.service').then((m) => m.DatabaseService),
   );
   readonly #toastService = inject(ToastService);
   private readonly reviewForm = viewChild(ReviewFormComponent);

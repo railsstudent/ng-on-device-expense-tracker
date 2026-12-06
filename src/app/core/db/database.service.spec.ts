@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { AppDatabase } from '@/core/db/app-database';
-import { DatabaseService } from '@/core/services/database.service';
+import { AppDatabase } from './app-database';
+import { DatabaseService } from './database.service';
 
 describe('DatabaseService', () => {
   // Mock variables representing the Database structures

@@ -1,12 +1,12 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { App } from './app';
-import { DatabaseService } from './core/services/database.service';
-import { PwaService } from './core/services/pwa.service';
+import { AppComponent } from './app.component';
+import { DatabaseService } from './core/db/database.service';
+import { PwaService } from './pwa.service';
 import { signal } from '@angular/core';
 
-describe('App', () => {
+describe('AppComponent', () => {
   let mockDatabaseService: Partial<DatabaseService>;
   let mockPwaService: Partial<PwaService>;
 
@@ -20,7 +20,7 @@ describe('App', () => {
     } as unknown as Partial<PwaService>;
 
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [AppComponent],
       providers: [
         provideRouter([]),
         { provide: DatabaseService, useValue: mockDatabaseService },
@@ -30,7 +30,7 @@ describe('App', () => {
   });
 
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });

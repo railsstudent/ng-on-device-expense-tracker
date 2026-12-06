@@ -1,11 +1,11 @@
 import '@angular/compiler';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
 import type { WritableSignal } from '@angular/core';
 import { signal } from '@angular/core';
-import { describe, beforeEach, it, expect, vi } from 'vitest';
-import { PwaAlertComponent } from './pwa-alert';
-import { PwaService } from '@/core/services/pwa.service';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PwaAlertComponent } from './pwa-alert.component';
+import { PwaService } from './pwa.service';
 
 describe('PwaAlertComponent', () => {
   let component: PwaAlertComponent;

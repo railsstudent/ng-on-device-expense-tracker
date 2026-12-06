@@ -1,7 +1,7 @@
-import { Component, input, output, computed, linkedSignal } from '@angular/core';
-import { form, FormField, submit, required, min } from '@angular/forms/signals';
 import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
-import { EXPENSE_CATEGORIES } from '@/shared/constants/category.constants';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, min, required, submit } from '@angular/forms/signals';
+import { EXPENSE_CATEGORIES } from './category.constants';
 
 const MIN_EXPENSE_AMOUNT = 0.01;
 

@@ -1,4 +1,4 @@
-import { computeExpenseStatsJson } from '@/core/utils/insight-calculator.utils';
+import { computeExpenseStatsJson } from '@/core/insights/insight-calculator.utils';
 import type { AiSessionState } from '@/shared/interfaces/ai-session-state.interface';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';

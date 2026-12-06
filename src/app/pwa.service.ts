@@ -1,9 +1,9 @@
-import { PWA_CHECK_INTERVAL } from '@/core/consts/pwa.constant';
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import { ApplicationRef, DestroyRef, inject, Service } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { catchError, concat, EMPTY, exhaustMap, filter, from, interval, map, take } from 'rxjs';
+import { PWA_CHECK_INTERVAL } from './pwa.constant';
 
 @Service()
 export class PwaService {

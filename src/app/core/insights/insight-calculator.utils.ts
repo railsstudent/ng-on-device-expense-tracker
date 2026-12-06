@@ -1,4 +1,4 @@
-import { calculatePercentage, formatCurrency } from '@/core/utils/math.utils';
+import { calculatePercentage, formatCurrency } from '@/core/insights/math.utils';
 import type { AggregationContext, DailyTrendEntry, DayOfWeek } from '@/shared/interfaces/aggregation-context.interface';
 import { createInitialContext } from '@/shared/interfaces/aggregation-context.interface';
 import type { CategoryMetrics } from '@/shared/interfaces/category-metrics.interface';

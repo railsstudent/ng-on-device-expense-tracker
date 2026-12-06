@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { InsightService } from './insight.service';
-import { GemmaEngineService } from './gemma-engine.service';
+import { GemmaEngineService } from '@/core/ai/gemma-engine.service';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 
 describe('InsightService', () => {

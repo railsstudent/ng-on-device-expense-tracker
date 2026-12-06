@@ -1,4 +1,4 @@
-import { InsightService } from '@/core/ai/insight.service';
+import { InsightService } from '@/core/insights/insight.service';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import type { InsightsResponse } from '@/shared/interfaces/insights-response.interface';
 import { inject, injectAsync, onIdle, Service } from '@angular/core';
@@ -6,10 +6,9 @@ import { inject, injectAsync, onIdle, Service } from '@angular/core';
 @Service()
 export class HistoryInsightsService {
   readonly #insightService = inject(InsightService);
-  readonly #getDbService = injectAsync(
-    () => import('@/core/services/database.service').then((m) => m.DatabaseService),
-    { prefetch: onIdle },
-  );
+  readonly #getDbService = injectAsync(() => import('@/core/db/database.service').then((m) => m.DatabaseService), {
+    prefetch: onIdle,
+  });
 
   // Directly reference already-read-only signals to simplify the reactive graph and keep core engine hidden
   readonly aiStatus = this.#insightService.status;

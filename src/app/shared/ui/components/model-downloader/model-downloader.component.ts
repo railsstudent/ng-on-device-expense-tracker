@@ -1,4 +1,4 @@
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { Component, computed, inject } from '@angular/core';
 

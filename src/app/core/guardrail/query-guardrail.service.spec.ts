@@ -1,5 +1,5 @@
 import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';

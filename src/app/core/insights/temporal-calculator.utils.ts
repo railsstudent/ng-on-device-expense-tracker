@@ -1,4 +1,4 @@
-import { calculatePercentage, formatCurrency } from '@/core/utils/math.utils';
+import { calculatePercentage, formatCurrency } from '@/core/insights/math.utils';
 import type {
   AggregationContext,
   DailyTrendEntry,

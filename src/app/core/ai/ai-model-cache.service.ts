@@ -1,7 +1,7 @@
 import FileProxyCache from '@/assets/FileProxyCache.min.js';
 import type { AiModelId } from '@/core/ai/ai-model.const';
 import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS } from '@/core/ai/ai-model.const';
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import type { AiModelCacheItem } from '@/core/ai/ai-model-cache-item.interface';
 import type { CacheState } from '@/core/ai/cache-state.interface';
 import type { CacheStatus } from '@/core/ai/cache-status.type';

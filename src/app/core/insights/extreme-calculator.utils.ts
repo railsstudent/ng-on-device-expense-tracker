@@ -1,7 +1,7 @@
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import type { ExtremeExpense } from '@/shared/interfaces/extreme-expense.interface';
 import type { AggregationContext } from '@/shared/interfaces/aggregation-context.interface';
-import { formatCurrency } from '@/core/utils/math.utils';
+import { formatCurrency } from '@/core/insights/math.utils';
 
 /**
  * Standardized helper to format an extreme transaction safely.

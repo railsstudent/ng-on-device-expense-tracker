@@ -1,13 +1,13 @@
+import { WINDOW } from '@/core/tokens/window.const';
 import '@angular/compiler';
-import { TestBed } from '@angular/core/testing';
 import { ApplicationRef } from '@angular/core';
-import type { VersionReadyEvent, VersionEvent, UnrecoverableStateEvent } from '@angular/service-worker';
+import { TestBed } from '@angular/core/testing';
+import type { UnrecoverableStateEvent, VersionEvent, VersionReadyEvent } from '@angular/service-worker';
 import { SwUpdate } from '@angular/service-worker';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { describe, beforeEach, it, expect, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PWA_CHECK_INTERVAL } from './pwa.constant';
 import { PwaService } from './pwa.service';
-import { PWA_CHECK_INTERVAL } from '@/core/consts/pwa.constant';
-import { WINDOW } from '@/core/consts/window.const';
 
 describe('PwaService', () => {
   let service: PwaService;

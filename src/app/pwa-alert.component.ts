@@ -1,4 +1,4 @@
-import { PwaService } from '@/core/services/pwa.service';
+import { PwaService } from '@/pwa.service';
 import { Component, inject, linkedSignal } from '@angular/core';
 
 @Component({
@@ -17,7 +17,7 @@ import { Component, inject, linkedSignal } from '@angular/core';
       </div>
     }
   `,
-  styleUrl: './pwa-alert.css',
+  styleUrl: './pwa-alert.component.css',
 })
 export class PwaAlertComponent {
   readonly #pwaService = inject(PwaService);

@@ -5,7 +5,7 @@ import type { WritableSignal } from '@angular/core';
 import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
-import { WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/tokens/window.const';
 import type { AiModelCacheItem } from '@/core/ai/ai-model-cache-item.interface';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { ModelDownloaderComponent } from './model-downloader.component';
