@@ -4,22 +4,26 @@ import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS, DEFAULT_MODEL_ID } from '@/
 import { CACHE_STORAGE, WINDOW } from '@/core/consts/window.const';
 import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
 import type { CacheState } from '@/core/services/ai/cache-state.interface';
-import {
-  createCachedState,
-  createDownloadingState,
-  createErrorState,
-  createNotDownloadedState,
-} from '@/core/utils/cache-state.utils';
-import { sha256 } from '@/core/utils/crypto.utils';
-import { parseProgressPercentage } from '@/core/utils/progress.utils';
+import type { CacheStatus } from '@/core/services/ai/cache-status.type';
 import { computed, inject, Service, signal } from '@angular/core';
 
 const MODEL_IDS = Object.values(AI_MODEL_IDS);
+const HUNDRED = 100;
+
+/**
+ * Creates a cache state snapshot for a model.
+ */
+function createCacheState(status: CacheStatus, progress = 0): CacheState {
+  return {
+    status,
+    progress,
+  };
+}
 
 function createInitialStates(): Record<AiModelId, CacheState> {
   return {
-    [AI_MODEL_IDS.GEMMA_4]: createNotDownloadedState(),
-    [AI_MODEL_IDS.EMBEDDING_GEMMA_2]: createNotDownloadedState(),
+    [AI_MODEL_IDS.GEMMA_4]: createCacheState('not-downloaded'),
+    [AI_MODEL_IDS.EMBEDDING_GEMMA_2]: createCacheState('not-downloaded'),
   };
 }
 
@@ -59,6 +63,25 @@ export class AiModelCacheService {
     }
   }
 
+  async sha256(message: string, win: Window | null): Promise<string | null> {
+    const HEX_RADIX = 16;
+
+    if (!win?.crypto?.subtle) {
+      return null;
+    }
+
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(message);
+      const hashBuffer = await win.crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((byte) => byte.toString(HEX_RADIX).padStart(2, '0')).join('');
+    } catch (err) {
+      console.error('Error generating SHA-256 hash:', err);
+      return null;
+    }
+  }
+
   private updateModelState(id: AiModelId, state: CacheState): void {
     this.#states.update((prev) => ({
       ...prev,
@@ -66,13 +89,26 @@ export class AiModelCacheService {
     }));
   }
 
+  private parseProgressPercentage(text: string): number | null {
+    if (!text) {
+      return null;
+    }
+
+    const percentMatch = text.match(/(\d+)(?:\.\d+)?%/);
+    if (percentMatch) {
+      return parseInt(percentMatch[1], 10);
+    }
+
+    return null;
+  }
+
   /**
    * Handles chunk-by-chunk download progress updates for a specific model.
    */
   private handleDownloadProgress(id: AiModelId, textUpdate: string): void {
-    const percent = parseProgressPercentage(textUpdate);
+    const percent = this.parseProgressPercentage(textUpdate);
     if (percent !== null) {
-      this.updateModelState(id, createDownloadingState(percent));
+      this.updateModelState(id, createCacheState('downloading', percent));
     }
   }
 
@@ -81,7 +117,7 @@ export class AiModelCacheService {
    */
   private async isModelSavedInCache(cache: Cache, id: AiModelId): Promise<boolean> {
     const modelUrl = AI_MODEL_URLS[id];
-    const hash = await sha256(modelUrl, this.#window);
+    const hash = await this.sha256(modelUrl, this.#window);
     const hashKey = hash ?? id;
     const metadata = await cache.match(hashKey);
 
@@ -112,7 +148,7 @@ export class AiModelCacheService {
       const entries = await Promise.all(
         MODEL_IDS.map(async (id) => {
           const isCached = await this.isModelSavedInCache(cache, id);
-          return [id, isCached ? createCachedState() : createNotDownloadedState()] as const;
+          return [id, isCached ? createCacheState('cached', HUNDRED) : createCacheState('not-downloaded')] as const;
         }),
       );
 
@@ -145,7 +181,7 @@ export class AiModelCacheService {
       throw new Error('Cache Storage is not supported in this environment.');
     }
 
-    this.updateModelState(id, createDownloadingState(0));
+    this.updateModelState(id, createCacheState('downloading'));
 
     try {
       // Execute the local cache proxy loader with our per-model progress callback
@@ -157,12 +193,12 @@ export class AiModelCacheService {
         throw new Error(`Failed to download and cache model "${id}".`);
       }
 
-      this.updateModelState(id, createCachedState());
+      this.updateModelState(id, createCacheState('cached', HUNDRED));
 
       return localBlobUrl;
     } catch (err) {
       console.error(`Error downloading and caching AI model "${id}":`, err);
-      this.updateModelState(id, createErrorState());
+      this.updateModelState(id, createCacheState('error'));
       throw err;
     }
   }

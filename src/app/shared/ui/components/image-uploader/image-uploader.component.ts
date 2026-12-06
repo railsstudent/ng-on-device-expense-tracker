@@ -1,6 +1,5 @@
 import { Component, computed, output, signal } from '@angular/core';
-import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB } from './consts/image-uploader.const';
-import { calculateFileSize } from './utils/file.utils';
+import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB, SIZE_KB, SIZE_MB } from './consts/image-uploader.const';
 import type { ImageUploaderState } from './interfaces/image-uploader-state.interface';
 
 const PERCENTAGE_MAX = 100;
@@ -56,6 +55,15 @@ export class ImageUploaderComponent {
     this.imageSelected.emit('');
   }
 
+  private calculateFileSize(file: File) {
+    const MIN_MB_DISPLAY_THRESHOLD = 0.1;
+
+    const sizeInMb = file.size / SIZE_MB;
+    const sizeText =
+      sizeInMb >= MIN_MB_DISPLAY_THRESHOLD ? `${sizeInMb.toFixed(2)} MB` : `${(file.size / SIZE_KB).toFixed(1)} KB`;
+    return sizeText;
+  }
+
   // Private helper method using standard private modifier
   private processFile(file: File): void {
     // 1. MIME-type validation
@@ -68,7 +76,7 @@ export class ImageUploaderComponent {
 
     // 2. Size limit validation (20MB)
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      const sizeText = calculateFileSize(file);
+      const sizeText = this.calculateFileSize(file);
       this.updateState({
         error: `File is too large (${sizeText}). The maximum allowed size is ${MAX_IMAGE_SIZE_MB}MB.`,
       });
@@ -76,7 +84,7 @@ export class ImageUploaderComponent {
     }
 
     // Clear errors & set file size text, ready for FileReader stream
-    const sizeText = calculateFileSize(file);
+    const sizeText = this.calculateFileSize(file);
     this.updateState({ sizeText });
 
     this.addFileReaderEvents(file);

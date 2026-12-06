@@ -2,7 +2,6 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { ImageUploaderComponent } from './image-uploader.component';
 import { MAX_IMAGE_SIZE_BYTES, SIZE_KB, SIZE_MB } from './consts/image-uploader.const';
-import { calculateFileSize } from './utils/file.utils';
 
 describe('ImageUploaderComponent', () => {
   let component: ImageUploaderComponent;
@@ -22,14 +21,14 @@ describe('ImageUploaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should calculate file sizes correctly using calculateFileSize utility', () => {
+  it('should calculate file sizes correctly', () => {
     const smallFile = new File([''], 'small.png', { type: 'image/png' });
     Object.defineProperty(smallFile, 'size', { value: 50 * SIZE_KB });
-    expect(calculateFileSize(smallFile)).toBe('50.0 KB');
+    expect(component['calculateFileSize'](smallFile)).toBe('50.0 KB');
 
     const largeFile = new File([''], 'large.png', { type: 'image/png' });
     Object.defineProperty(largeFile, 'size', { value: 4.5 * SIZE_MB });
-    expect(calculateFileSize(largeFile)).toBe('4.50 MB');
+    expect(component['calculateFileSize'](largeFile)).toBe('4.50 MB');
   });
 
   it('should encapsulate states correctly inside updateState method', () => {

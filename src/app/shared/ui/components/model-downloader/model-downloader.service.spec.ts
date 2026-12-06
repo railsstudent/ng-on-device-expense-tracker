@@ -55,6 +55,19 @@ describe('ModelDownloaderService', () => {
       const serviceOffline = createService();
       expect(serviceOffline.isOnline()).toBe(false);
     });
+
+    it('should default isOnline to true when NAVIGATOR is null (SSR)', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          ModelDownloaderService,
+          { provide: AiModelCacheService, useValue: mockCacheService },
+          { provide: NAVIGATOR, useValue: null },
+        ],
+      });
+      const service = TestBed.inject(ModelDownloaderService);
+      expect(service.isOnline()).toBe(true);
+    });
   });
 
   describe('Multi-Model Caching State Seams', () => {

@@ -1,5 +1,4 @@
 import { INSIGHTS_PRIMING_PROMPT, INSIGHTS_USER_PROMPT } from '@/core/consts/insight-prompt.const';
-import { safeDeleteConversation } from '@/core/utils/ai-conversation.utils';
 import { computeExpenseStatsJson } from '@/core/utils/insight-calculator.utils';
 import type { AiSessionState } from '@/shared/interfaces/ai-session-state.interface';
 import type { Expense } from '@/shared/interfaces/expense.interface';
@@ -32,6 +31,16 @@ export class InsightService implements OnDestroy {
   readonly status = computed(() => this.#state().status);
   readonly error = computed(() => this.#state().error);
 
+  private async safeDeleteConversation(conversation: Conversation | null | undefined): Promise<void> {
+    if (conversation) {
+      try {
+        await conversation.delete();
+      } catch (err) {
+        console.warn('Error releasing LiteRT-LM conversation session memory:', err);
+      }
+    }
+  }
+
   /**
    * Helper to format raw expenses into a compact pipe-delimited CSV structure.
    * Restores highly optimized format to save 61% of transaction record token load.
@@ -61,7 +70,7 @@ export class InsightService implements OnDestroy {
       const engineService = await this.#getEngineService();
       const engine = await engineService.getEngine();
 
-      await safeDeleteConversation(this.#conversation);
+      await this.safeDeleteConversation(this.#conversation);
       this.#conversation = null;
 
       const conversationInstance = await engine.createConversation();
@@ -183,7 +192,7 @@ export class InsightService implements OnDestroy {
   }
 
   async ngOnDestroy(): Promise<void> {
-    await safeDeleteConversation(this.#conversation);
+    await this.safeDeleteConversation(this.#conversation);
     this.resetSession();
     this.#state.set({ status: 'idle' });
   }
