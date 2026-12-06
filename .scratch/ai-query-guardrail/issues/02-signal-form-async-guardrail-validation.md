@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: `QueryGuardrailService` with MediaPipe `DecisionMaker`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -24,10 +24,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `HistoryInsightsChatComponent` uses `validateAsync` on `s.query` and performs the `< 3` trimmed-character `minLength` check inside `validateAsync` without calling `DecisionMaker`.
-- [ ] Submit button is disabled while `chatForm.query().pending()` or `chatForm.query().invalid()`.
-- [ ] `.chat-guardrail` displays distinct messages for `minLength`, `off_topic`, and `toxic` rejections.
-- [ ] Unit tests for `HistoryInsightsChatComponent` verify `< 3` char short-circuiting, `'relevant'` / `'off_topic'` / `'toxic'` async validation, pending state, and error messages.
-- [ ] `npm run lint`, `npm run test:once`, and `npm run build` pass.
+- [x] `HistoryInsightsChatComponent` uses `validateAsync` on `s.query` and performs the `< 3` trimmed-character `minLength` check inside `validateAsync` without calling `DecisionMaker`.
+- [x] Submit button is disabled while `chatForm.query().pending()` or `chatForm.query().invalid()`.
+- [x] `.chat-guardrail` displays distinct messages for `minLength`, `off_topic`, and `toxic` rejections.
+- [x] Unit tests for `HistoryInsightsChatComponent` verify `< 3` char short-circuiting, `'relevant'` / `'off_topic'` / `'toxic'` async validation, pending state, and error messages.
+- [x] `npm run lint`, `npm run test:once`, and `npm run build` pass.
 
 ## Comments

@@ -4,7 +4,7 @@
 
 **Blocked by:** `.scratch/multi-model-cache` Ticket 01 (`AI_MODEL_IDS.EMBEDDING_GEMMA_2` and `AiModelCacheService.getModelUrl`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -63,11 +63,11 @@
 
 ## Acceptance Criteria
 
-- [ ] `GUARDRAIL_CHOICE_QUESTION`, `WASM_PATH`, `MAX_NUM_TOKENS`, and `QueryGuardrailVerdict` are defined.
-- [ ] `resolveDelegate()` returns `'GPU'` when WebGPU is present, `undefined` when WebGPU is absent for `.litertlm` models, and `'CPU'` otherwise.
-- [ ] `QueryGuardrailService` lazy-loads `@mediapipe/tasks-decision`, prewarms `GUARDRAIL_CHOICE_QUESTION`, and closes `DecisionMaker` via `DestroyRef.onDestroy(...)`.
-- [ ] `evaluateQuery(query)` returns the highest-probability 3-way verdict from `evaluateChoice(query, GUARDRAIL_CHOICE_QUESTION)`.
-- [ ] Falls back to `ai-safety.utils.ts` when `resolveDelegate()` is `undefined`, the model is uncached, or `DecisionMaker` throws.
-- [ ] Unit tests for `QueryGuardrailService` cover all behaviors above and pass.
+- [x] `GUARDRAIL_CHOICE_QUESTION`, `WASM_PATH`, `MAX_NUM_TOKENS`, and `QueryGuardrailVerdict` are defined.
+- [x] `resolveDelegate()` returns `'GPU'` when WebGPU is present, `undefined` when WebGPU is absent for `.litertlm` models, and `'CPU'` otherwise.
+- [x] `QueryGuardrailService` lazy-loads `@mediapipe/tasks-decision`, prewarms `GUARDRAIL_CHOICE_QUESTION`, and closes `DecisionMaker` via `DestroyRef.onDestroy(...)`.
+- [x] `evaluateQuery(query)` returns the highest-probability 3-way verdict from `evaluateChoice(query, GUARDRAIL_CHOICE_QUESTION)`.
+- [x] Falls back to `ai-safety.utils.ts` when `resolveDelegate()` is `undefined`, the model is uncached, or `DecisionMaker` throws.
+- [x] Unit tests for `QueryGuardrailService` cover all behaviors above and pass.
 
 ## Comments

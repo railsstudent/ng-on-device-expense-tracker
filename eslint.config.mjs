@@ -89,7 +89,7 @@ export default defineConfig([
       '@typescript-eslint/no-magic-numbers': ['error', { ignoreArrayIndexes: true, ignore: [0, 1, 2] }],
       '@typescript-eslint/no-floating-promises': ['error'],
       'no-void': ['error'],
-      '@typescript-eslint/no-non-null-assertion': ['error']
+      '@typescript-eslint/no-non-null-assertion': ['error'],
     },
   },
   {
@@ -97,7 +97,6 @@ export default defineConfig([
     rules: {
       'max-lines-per-function': 'off',
       '@typescript-eslint/no-magic-numbers': 'off',
-
     },
   },
   {

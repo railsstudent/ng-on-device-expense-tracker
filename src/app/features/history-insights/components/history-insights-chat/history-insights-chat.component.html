@@ -13,10 +13,18 @@
     class="chat-textarea"
   ></textarea>
 
-  <button type="submit" [disabled]="isSubmitDisabled()" class="chat-ask-button">
-    <span class="material-symbols-outlined text-sm">auto_awesome</span>
-    <span>Ask Gemma</span>
-  </button>
+  <div class="chat-actions">
+    @if (guardrailLabel()) {
+      <span class="chat-guardrail-badge" [class.chat-guardrail-badge-unsafe]="isQueryUnsafe()">
+        {{ guardrailLabel() }}
+      </span>
+    }
+
+    <button type="submit" [disabled]="isSubmitDisabled()" class="chat-ask-button">
+      <span class="material-symbols-outlined text-sm">auto_awesome</span>
+      <span>Ask Gemma</span>
+    </button>
+  </div>
 </form>
 
 <!-- Safe Client-Side Guardrail Warning Overlay -->
@@ -25,10 +33,7 @@
     <span class="material-symbols-outlined chat-guardrail-icon">gavel</span>
     <div class="flex flex-col">
       <h4 class="chat-guardrail-title">Prompt Rejected / 安全防護攔截</h4>
-      <p class="chat-guardrail-desc">
-        Please ask a relevant financial question about your expense ledger. Off-topic, toxic, or gibberish prompts are
-        ignored to save computing power.
-      </p>
+      <p class="chat-guardrail-desc">{{ queryErrorMessage() }}</p>
     </div>
   </div>
 }

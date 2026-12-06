@@ -16,8 +16,20 @@
   @apply w-full min-h-[100px] p-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all resize-none placeholder:text-slate-400 disabled:opacity-40;
 }
 
+.chat-actions {
+  @apply flex items-center justify-between gap-2;
+}
+
+.chat-guardrail-badge {
+  @apply font-mono text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200;
+}
+
+.chat-guardrail-badge-unsafe {
+  @apply bg-amber-50 text-amber-800 border-amber-200;
+}
+
 .chat-ask-button {
-  @apply h-10 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:hover:bg-indigo-600 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 cursor-pointer transition-all self-end;
+  @apply h-10 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:hover:bg-indigo-600 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 cursor-pointer transition-all ml-auto;
 }
 
 .chat-guardrail {

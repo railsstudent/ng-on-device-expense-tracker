@@ -3,12 +3,12 @@
  */
 export const AI_CACHE_NAME = 'JMWebAIModels';
 
-export const DEFAULT_MODEL_ID = 'gemma-4' as const;
-
 export const AI_MODEL_IDS = {
   GEMMA_4: 'gemma-4',
   EMBEDDING_GEMMA_2: 'embedding-gemma-2',
 } as const;
+
+export const DEFAULT_MODEL_ID = AI_MODEL_IDS.GEMMA_4;
 
 export type AiModelId = (typeof AI_MODEL_IDS)[keyof typeof AI_MODEL_IDS];
 
