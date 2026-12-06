@@ -1,5 +1,5 @@
-import { TOXIC_WORDS, FINANCE_KEYWORDS } from '@/core/consts/ai-safety.const';
-import { stemmer } from '@/core/utils/stemmer';
+import { TOXIC_WORDS, FINANCE_KEYWORDS } from './ai-safety.const';
+import { stemmer } from './stemmer';
 
 // Irregular lemmas dictionary to map semantic irregular variations
 const IRREGULAR_LEMMAS: Record<string, string> = {

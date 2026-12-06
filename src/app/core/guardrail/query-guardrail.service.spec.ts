@@ -1,14 +1,13 @@
-import '@angular/compiler';
-import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
 import { WINDOW } from '@/core/consts/window.const';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
-import { QueryGuardrailService } from '@/core/services/ai/query-guardrail.service';
-import { DecisionMaker, FilesetResolver } from '@mediapipe/tasks-decision';
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
 import type { ChoiceQuestion } from '@mediapipe/tasks-decision';
+import { DecisionMaker, FilesetResolver } from '@mediapipe/tasks-decision';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryGuardrailService } from './query-guardrail.service';
 
-const WASM_PATH = '/wasm';
 const MAX_NUM_TOKENS = 512;
 const DECISION_BACKEND_TYPE = 3;
 const GUARDRAIL_TEMPERATURE = 0.05;
@@ -76,6 +75,7 @@ describe('QueryGuardrailService', () => {
 
     mockWindow = {
       navigator: { gpu: {} } as unknown as Navigator,
+      document: { baseURI: 'https://railsstudent.github.io/ng-on-device-expense-tracker/' } as Document,
     };
 
     vi.mocked(FilesetResolver.forDecisionTasks).mockResolvedValue({} as never);
@@ -101,7 +101,9 @@ describe('QueryGuardrailService', () => {
 
     expect(result).toEqual({ verdict: 'relevant', source: 'decision-maker' });
     expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.EMBEDDING_GEMMA_2);
-    expect(FilesetResolver.forDecisionTasks).toHaveBeenCalledWith(WASM_PATH);
+    expect(FilesetResolver.forDecisionTasks).toHaveBeenCalledWith(
+      'https://railsstudent.github.io/ng-on-device-expense-tracker/wasm',
+    );
     expect(DecisionMaker.createFromOptions).toHaveBeenCalledWith(expect.anything(), {
       baseOptions: {
         modelAssetPath: 'blob:http://localhost/embedding-gemma-2',

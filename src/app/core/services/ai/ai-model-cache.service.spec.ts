@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FileProxyCache from '@/assets/FileProxyCache.min.js';
 import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS } from '@/core/consts/ai-model.const';
-import { CACHE_STORAGE, WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/consts/window.const';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
 
 describe('AiModelCacheService', () => {
@@ -28,20 +28,15 @@ describe('AiModelCacheService', () => {
     mockCacheStorage = {
       open: vi.fn().mockResolvedValue(mockCache),
     };
-    mockWindow = {};
+    mockWindow = {
+      caches: mockCacheStorage as unknown as CacheStorage,
+    };
   });
 
-  function createService(
-    customCacheStorage: unknown = mockCacheStorage,
-    customWindow: unknown = mockWindow,
-  ): AiModelCacheService {
+  function createService(customWindow: unknown = mockWindow): AiModelCacheService {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [
-        AiModelCacheService,
-        { provide: CACHE_STORAGE, useValue: customCacheStorage },
-        { provide: WINDOW, useValue: customWindow },
-      ],
+      providers: [AiModelCacheService, { provide: WINDOW, useValue: customWindow }],
     });
     return TestBed.inject(AiModelCacheService);
   }

@@ -1,14 +1,14 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
-import { NAVIGATOR } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/consts/window.const';
 
 @Service()
 export class ModelDownloaderService {
   readonly #cacheService = inject(AiModelCacheService);
-  readonly #navigator = inject(NAVIGATOR);
+  readonly #window = inject(WINDOW);
 
   // Load-time network tracking signal
-  readonly isOnline = signal(this.#navigator?.onLine ?? true);
+  readonly isOnline = signal(this.#window?.navigator?.onLine ?? true);
 
   // Directly reference already-read-only signals to simplify the reactive graph
   readonly models = this.#cacheService.models;

@@ -4,7 +4,7 @@ import type { WritableSignal } from '@angular/core';
 import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AI_MODEL_IDS } from '@/core/consts/ai-model.const';
-import { NAVIGATOR } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/consts/window.const';
 import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
 import { ModelDownloaderService } from './model-downloader.service';
@@ -39,14 +39,14 @@ describe('ModelDownloaderService', () => {
       providers: [
         ModelDownloaderService,
         { provide: AiModelCacheService, useValue: mockCacheService },
-        { provide: NAVIGATOR, useValue: mockNavigator },
+        { provide: WINDOW, useValue: { navigator: mockNavigator } },
       ],
     });
     return TestBed.inject(ModelDownloaderService);
   }
 
   describe('Connectivity State Seam', () => {
-    it('should compute isOnline correctly based on injected NAVIGATOR', () => {
+    it('should compute isOnline correctly based on injected WINDOW navigator', () => {
       mockNavigator.onLine = true;
       const serviceOnline = createService();
       expect(serviceOnline.isOnline()).toBe(true);
@@ -56,13 +56,13 @@ describe('ModelDownloaderService', () => {
       expect(serviceOffline.isOnline()).toBe(false);
     });
 
-    it('should default isOnline to true when NAVIGATOR is null (SSR)', () => {
+    it('should default isOnline to true when WINDOW is null (SSR)', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         providers: [
           ModelDownloaderService,
           { provide: AiModelCacheService, useValue: mockCacheService },
-          { provide: NAVIGATOR, useValue: null },
+          { provide: WINDOW, useValue: null },
         ],
       });
       const service = TestBed.inject(ModelDownloaderService);

@@ -1,6 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
 import type { ToastMessage, ToastType } from '@/shared/interfaces/toast.interface';
-import { IS_BROWSER } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/consts/window.const';
 import { timer } from 'rxjs';
 
 const DEFAULT_TOAST_DURATION_MS = 3000;
@@ -8,7 +8,7 @@ const ERROR_TOAST_DURATION_MS = 4000;
 
 @Service()
 export class ToastService {
-  readonly #isBrowser = inject(IS_BROWSER);
+  readonly #window = inject(WINDOW);
   readonly #toasts = signal<ToastMessage[]>([]);
   readonly toasts = this.#toasts.asReadonly();
   #nextId = 1;
@@ -20,7 +20,7 @@ export class ToastService {
     const newToast: ToastMessage = { id, message, type, duration };
     this.#toasts.update((current) => [...current, newToast]);
 
-    if (duration > 0 && this.#isBrowser) {
+    if (duration > 0 && this.#window) {
       timer(duration).subscribe(() => this.remove(id));
     }
   }

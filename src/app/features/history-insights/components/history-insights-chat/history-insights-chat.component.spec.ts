@@ -5,8 +5,8 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { QueryGuardrailService } from '@/core/services/ai/query-guardrail.service';
-import type { QueryGuardrailResult } from '@/core/services/ai/query-guardrail-result.interface';
+import { QueryGuardrailService } from '@/core/guardrail/query-guardrail.service';
+import type { QueryGuardrailResult } from '@/core/guardrail/query-guardrail-result.interface';
 import { HistoryInsightsChatComponent } from './history-insights-chat.component';
 
 describe('HistoryInsightsChatComponent', () => {

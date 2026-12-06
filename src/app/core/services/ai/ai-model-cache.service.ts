@@ -1,7 +1,7 @@
 import FileProxyCache from '@/assets/FileProxyCache.min.js';
 import type { AiModelId } from '@/core/consts/ai-model.const';
 import { AI_CACHE_NAME, AI_MODEL_IDS, AI_MODEL_URLS, DEFAULT_MODEL_ID } from '@/core/consts/ai-model.const';
-import { CACHE_STORAGE, WINDOW } from '@/core/consts/window.const';
+import { WINDOW } from '@/core/consts/window.const';
 import type { AiModelCacheItem } from '@/core/services/ai/ai-model-cache-item.interface';
 import type { CacheState } from '@/core/services/ai/cache-state.interface';
 import type { CacheStatus } from '@/core/services/ai/cache-status.type';
@@ -30,7 +30,7 @@ function createInitialStates(): Record<AiModelId, CacheState> {
 @Service()
 export class AiModelCacheService {
   readonly #window = inject(WINDOW);
-  readonly #cacheStorage = inject(CACHE_STORAGE);
+  readonly #cacheStorage = this.#window && 'caches' in this.#window ? this.#window.caches : null;
 
   // Unified backing signal tracking cache state per model ID
   readonly #states = signal<Record<AiModelId, CacheState>>(createInitialStates());

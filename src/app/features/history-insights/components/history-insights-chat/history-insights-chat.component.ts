@@ -1,6 +1,6 @@
-import type { QueryGuardrailResult } from '@/core/services/ai/query-guardrail-result.interface';
-import type { QueryGuardrailVerdict } from '@/core/services/ai/query-guardrail-verdict.type';
-import { QueryGuardrailService } from '@/core/services/ai/query-guardrail.service';
+import type { QueryGuardrailResult } from '@/core/guardrail/query-guardrail-result.interface';
+import type { QueryGuardrailVerdict } from '@/core/guardrail/query-guardrail-verdict.type';
+import { QueryGuardrailService } from '@/core/guardrail/query-guardrail.service';
 import { HistoryInsightsListComponent } from '@/features/history-insights/components/history-insights-list/history-insights-list.component';
 import { HistoryInsightsStatusComponent } from '@/features/history-insights/components/history-insights-status/history-insights-status.component';
 import type { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';

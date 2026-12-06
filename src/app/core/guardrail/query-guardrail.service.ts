@@ -1,15 +1,15 @@
 import { AI_MODEL_IDS, AI_MODEL_URLS, type AiModelId } from '@/core/consts/ai-model.const';
-import { TOXIC_WORDS } from '@/core/consts/ai-safety.const';
 import { WINDOW } from '@/core/consts/window.const';
 import { AiModelCacheService } from '@/core/services/ai/ai-model-cache.service';
-import type { QueryGuardrailResult } from '@/core/services/ai/query-guardrail-result.interface';
-import type { QueryGuardrailVerdict } from '@/core/services/ai/query-guardrail-verdict.type';
-import { isQuerySafeAndRelevant } from '@/core/utils/ai-safety.utils';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { ChoiceQuestion, DecisionMaker } from '@mediapipe/tasks-decision';
+import { TOXIC_WORDS } from './ai-safety.const';
+import { isQuerySafeAndRelevant } from './ai-safety.utils';
+import type { QueryGuardrailResult } from './query-guardrail-result.interface';
+import type { QueryGuardrailVerdict } from './query-guardrail-verdict.type';
 
 const INITIAL_MAX_PROBABILITY = -1;
-const WASM_PATH = '/wasm';
+const WASM_DIR = 'wasm';
 const MAX_NUM_TOKENS = 512;
 const DECISION_BACKEND_TYPE = 3;
 const GUARDRAIL_TEMPERATURE = 0.05;
@@ -164,7 +164,9 @@ export class QueryGuardrailService {
     }
 
     const { DecisionMaker, FilesetResolver } = await import('@mediapipe/tasks-decision');
-    const wasmFileset = await FilesetResolver.forDecisionTasks(WASM_PATH);
+    const baseUri = this.#window?.document?.baseURI;
+    const wasmPath = baseUri ? new URL(WASM_DIR, baseUri).href : WASM_DIR;
+    const wasmFileset = await FilesetResolver.forDecisionTasks(wasmPath);
 
     const decisionMaker = await DecisionMaker.createFromOptions(wasmFileset, {
       baseOptions: {
