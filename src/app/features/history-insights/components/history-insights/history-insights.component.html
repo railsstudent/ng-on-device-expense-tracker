@@ -38,7 +38,7 @@
 <!-- Standalone Projected Confirm Dialog component -->
 <app-confirm-dialog #confirmDialog (confirmed)="onDeleteConfirmed()" (cancelled)="onDeleteCancelled()">
   <h3 dialog-title class="flex items-center gap-2 text-rose-600">
-    <span class="material-symbols-outlined">warning</span>
+    <app-warning-icon />
     <span>Delete Record / 刪除紀錄</span>
   </h3>
   <div dialog-body>

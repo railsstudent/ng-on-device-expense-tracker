@@ -162,8 +162,8 @@
   @apply p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-md transition-all;
 }
 
-.btn-delete .material-symbols-outlined {
-  @apply text-lg;
+.btn-delete .app-icon {
+  @apply size-[18px];
 }
 
 /* Pagination bar styles */

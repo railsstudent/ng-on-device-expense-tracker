@@ -21,7 +21,7 @@
     }
 
     <button type="submit" [disabled]="isSubmitDisabled()" class="chat-ask-button">
-      <span class="material-symbols-outlined text-sm">auto_awesome</span>
+      <app-auto-awesome-icon class="size-3.5" />
       <span>Ask Gemma</span>
     </button>
   </div>
@@ -30,7 +30,7 @@
 <!-- Safe Client-Side Guardrail Warning Overlay -->
 @if (isQueryUnsafe()) {
   <div class="chat-guardrail">
-    <span class="material-symbols-outlined chat-guardrail-icon">gavel</span>
+    <app-gavel-icon class="chat-guardrail-icon" />
     <div class="flex flex-col">
       <h4 class="chat-guardrail-title">Prompt Rejected / 安全防護攔截</h4>
       <p class="chat-guardrail-desc">{{ queryErrorMessage() }}</p>

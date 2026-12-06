@@ -123,8 +123,8 @@
   @apply bg-slate-300 shadow-none cursor-not-allowed text-slate-400;
 }
 
-.save-btn .material-symbols-outlined {
-  @apply text-[18px];
+.save-btn .app-icon {
+  @apply size-[18px];
 }
 
 .rotating {
@@ -136,7 +136,7 @@
 }
 
 .warning-alert-banner .alert-icon {
-  @apply text-amber-600 text-[20px] shrink-0 mt-0.5;
+  @apply text-amber-600 size-5 shrink-0 mt-0.5;
 }
 
 .warning-alert-banner .alert-content {
@@ -166,6 +166,6 @@
   @apply border-slate-200 text-slate-300 cursor-not-allowed;
 }
 
-.reset-btn .material-symbols-outlined {
-  @apply text-[18px];
+.reset-btn .app-icon {
+  @apply size-[18px];
 }

@@ -32,6 +32,10 @@
   @apply flex items-center gap-2 text-slate-800;
 }
 
+.chat-insight-card-header .app-icon {
+  @apply size-[18px];
+}
+
 .chat-insight-card-title {
   @apply text-sm font-bold;
 }

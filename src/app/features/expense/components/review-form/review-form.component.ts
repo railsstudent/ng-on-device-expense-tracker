@@ -1,4 +1,11 @@
 import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
+import { CalendarTodayIconComponent } from '@/shared/ui/icons/calendar-today-icon.component';
+import { RestartAltIconComponent } from '@/shared/ui/icons/restart-alt-icon.component';
+import { SaveIconComponent } from '@/shared/ui/icons/save-icon.component';
+import { SellIconComponent } from '@/shared/ui/icons/sell-icon.component';
+import { StorefrontIconComponent } from '@/shared/ui/icons/storefront-icon.component';
+import { SyncIconComponent } from '@/shared/ui/icons/sync-icon.component';
+import { WarningIconComponent } from '@/shared/ui/icons/warning-icon.component';
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, min, required, submit } from '@angular/forms/signals';
 import { EXPENSE_CATEGORIES } from './category.constants';
@@ -7,7 +14,16 @@ const MIN_EXPENSE_AMOUNT = 0.01;
 
 @Component({
   selector: 'app-review-form',
-  imports: [FormField],
+  imports: [
+    FormField,
+    WarningIconComponent,
+    StorefrontIconComponent,
+    CalendarTodayIconComponent,
+    SellIconComponent,
+    RestartAltIconComponent,
+    SyncIconComponent,
+    SaveIconComponent,
+  ],
   templateUrl: './review-form.component.html',
   styleUrls: ['./review-form.component.css'],
 })

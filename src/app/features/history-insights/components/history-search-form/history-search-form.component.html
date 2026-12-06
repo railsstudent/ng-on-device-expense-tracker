@@ -11,14 +11,14 @@
       </div>
     </div>
     <button type="submit" [disabled]="searchForm().invalid()" class="search-form-button">
-      <span class="material-symbols-outlined text-lg">search</span>
+      <app-search-icon class="size-[18px]" />
       <span>Search / 查詢</span>
     </button>
   </form>
 
   @if (dateRangeError()) {
     <div class="search-form-error-box">
-      <span class="material-symbols-outlined text-sm">warning</span>
+      <app-warning-icon class="size-3.5" />
       <span>{{ dateRangeError() }}</span>
     </div>
   }

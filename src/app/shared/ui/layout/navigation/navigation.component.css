@@ -69,6 +69,6 @@
   @apply bg-none border-none cursor-pointer p-2 rounded-full text-slate-500 flex justify-center items-center hover:bg-slate-100 hover:text-slate-950 transition-colors duration-200;
 }
 
-.icon-button .material-symbols-outlined {
-  @apply text-[22px];
+.icon-button .app-icon {
+  @apply size-[22px];
 }

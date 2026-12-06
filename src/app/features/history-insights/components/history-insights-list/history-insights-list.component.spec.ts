@@ -59,10 +59,10 @@ describe('HistoryInsightsListComponent', () => {
     expect(cards.length).toBe(4);
 
     // Verify resolved icon mapping (Seam 3)
-    const icons = fixture.debugElement.queryAll(By.css('.material-symbols-outlined'));
-    expect(icons[0].nativeElement.textContent.trim()).toBe('error'); // anomaly -> error
-    expect(icons[1].nativeElement.textContent.trim()).toBe('payments'); // saving -> payments
-    expect(icons[2].nativeElement.textContent.trim()).toBe('trending_up'); // trend -> trending_up
-    expect(icons[3].nativeElement.textContent.trim()).toBe('info'); // fallback -> info
+    const icons = fixture.debugElement.queryAll(By.css('.app-icon'));
+    expect(icons[0].nativeElement.tagName.toLowerCase()).toBe('app-error-icon'); // anomaly -> error
+    expect(icons[1].nativeElement.tagName.toLowerCase()).toBe('app-payments-icon'); // saving -> payments
+    expect(icons[2].nativeElement.tagName.toLowerCase()).toBe('app-trending-up-icon'); // trend -> trending_up
+    expect(icons[3].nativeElement.tagName.toLowerCase()).toBe('app-info-icon'); // fallback -> info
   });
 });

@@ -28,11 +28,11 @@
   @apply bg-slate-100 border border-slate-200 text-slate-400 shadow-none cursor-not-allowed active:scale-100;
 }
 
-.ocr-trigger-button .material-symbols-outlined {
-  @apply text-xl transition-transform duration-200;
+.ocr-trigger-button .app-icon {
+  @apply size-5 transition-transform duration-200;
 }
 
-.ocr-trigger-button:hover:not(:disabled) .material-symbols-outlined {
+.ocr-trigger-button:hover:not(:disabled) .app-icon {
   @apply rotate-12 scale-110;
 }
 

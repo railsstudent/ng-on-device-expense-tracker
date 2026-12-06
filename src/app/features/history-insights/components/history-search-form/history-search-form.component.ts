@@ -1,4 +1,6 @@
 import type { DateRangeSearch } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import { SearchIconComponent } from '@/shared/ui/icons/search-icon.component';
+import { WarningIconComponent } from '@/shared/ui/icons/warning-icon.component';
 import { Component, output, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 
@@ -11,7 +13,7 @@ const MAX_SEARCH_DAYS = 31;
 
 @Component({
   selector: 'app-history-search-form',
-  imports: [FormField],
+  imports: [FormField, SearchIconComponent, WarningIconComponent],
   templateUrl: './history-search-form.component.html',
   styleUrls: ['./history-search-form.component.css'],
 })

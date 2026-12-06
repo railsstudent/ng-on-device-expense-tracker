@@ -4,6 +4,8 @@ import { QueryGuardrailService } from '@/core/guardrail/query-guardrail.service'
 import { HistoryInsightsListComponent } from '@/features/history-insights/components/history-insights-list/history-insights-list.component';
 import { HistoryInsightsStatusComponent } from '@/features/history-insights/components/history-insights-status/history-insights-status.component';
 import type { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';
+import { AutoAwesomeIconComponent } from '@/shared/ui/icons/auto-awesome-icon.component';
+import { GavelIconComponent } from '@/shared/ui/icons/gavel-icon.component';
 import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
 import { debounce, disabled, form, FormField, submit, validateAsync } from '@angular/forms/signals';
 
@@ -20,7 +22,13 @@ const GUARDRAIL_ERROR_MESSAGES: Record<Exclude<QueryGuardrailVerdict, 'relevant'
 
 @Component({
   selector: 'app-history-insights-chat',
-  imports: [HistoryInsightsStatusComponent, HistoryInsightsListComponent, FormField],
+  imports: [
+    HistoryInsightsStatusComponent,
+    HistoryInsightsListComponent,
+    FormField,
+    AutoAwesomeIconComponent,
+    GavelIconComponent,
+  ],
   templateUrl: './history-insights-chat.component.html',
   styleUrls: ['./history-insights-chat.component.css'],
 })

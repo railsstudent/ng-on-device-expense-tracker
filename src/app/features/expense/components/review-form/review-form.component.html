@@ -7,7 +7,7 @@
   <form class="verification-form" (submit)="$event.preventDefault(); onSubmit()">
     @if (hasExtracted() && !isReceipt()) {
       <div class="warning-alert-banner">
-        <span class="material-symbols-outlined alert-icon">warning</span>
+        <app-warning-icon class="alert-icon" />
         <div class="alert-content">
           This image doesn't look like a valid receipt. Fallback defaults have been loaded, but feel free to modify and
           save manually!
@@ -19,7 +19,7 @@
     <div class="form-field">
       <label class="field-label" for="merchant-input">MERCHANT NAME / 商家名稱</label>
       <div class="input-wrapper">
-        <span class="material-symbols-outlined field-icon">storefront</span>
+        <app-storefront-icon class="field-icon" />
         <input
           type="text"
           id="merchant-input"
@@ -39,7 +39,7 @@
       <div class="form-field flex-1">
         <label class="field-label" for="date-input">TRANSACTION DATE / 交易日期</label>
         <div class="input-wrapper">
-          <span class="material-symbols-outlined field-icon">calendar_today</span>
+          <app-calendar-today-icon class="field-icon" />
           <input type="date" id="date-input" class="form-input" [formField]="verificationForm.transactionDate" />
         </div>
         @if (verificationForm.transactionDate().touched() && verificationForm.transactionDate().errors().length) {
@@ -70,7 +70,7 @@
     <div class="form-field">
       <label class="field-label" for="category-select">CATEGORY / 類別</label>
       <div class="input-wrapper">
-        <span class="material-symbols-outlined field-icon">sell</span>
+        <app-sell-icon class="field-icon" />
         <select id="category-select" class="form-select" [formField]="verificationForm.category">
           @for (cat of categories; track cat.key) {
             <option [value]="cat.key">{{ cat.label }}</option>
@@ -85,16 +85,16 @@
     <!-- Sticky Action Button inside Card -->
     <div class="form-actions">
       <button type="button" class="reset-btn" [disabled]="isSaving()" (click)="onClearForm()">
-        <span class="material-symbols-outlined">restart_alt</span>
+        <app-restart-alt-icon />
         CLEAR FORM
       </button>
 
       <button type="submit" class="save-btn" [disabled]="verificationForm().invalid() || isSaving()">
         @if (isSaving()) {
-          <span class="material-symbols-outlined rotating">sync</span>
+          <app-sync-icon class="rotating" />
           SAVING EXPENSE...
         } @else {
-          <span class="material-symbols-outlined">save</span>
+          <app-save-icon />
           SAVE EXPENSE
         }
       </button>

@@ -4,8 +4,16 @@ import type {
 } from '@/features/history-insights/interfaces/history-insights-state.interface';
 import { HistoryMobileSortComponent } from '@/features/history-insights/components/history-mobile-sort/history-mobile-sort.component';
 import type { Expense } from '@/shared/interfaces/expense.interface';
-import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { CalendarMonthIconComponent } from '@/shared/ui/icons/calendar-month-icon.component';
+import { ChevronLeftIconComponent } from '@/shared/ui/icons/chevron-left-icon.component';
+import { ChevronRightIconComponent } from '@/shared/ui/icons/chevron-right-icon.component';
+import { DeleteIconComponent } from '@/shared/ui/icons/delete-icon.component';
+import { ErrorIconComponent } from '@/shared/ui/icons/error-icon.component';
+import { ExpandLessIconComponent } from '@/shared/ui/icons/expand-less-icon.component';
+import { ExpandMoreIconComponent } from '@/shared/ui/icons/expand-more-icon.component';
+import { UnfoldMoreIconComponent } from '@/shared/ui/icons/unfold-more-icon.component';
+import { CurrencyPipe, NgComponentOutlet } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, output, signal, type Type } from '@angular/core';
 import { HistoryResultTableService } from './services/history-result-table.service';
 
 const PAGE_SIZE_SMALL = 5;
@@ -13,9 +21,24 @@ const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_MEDIUM = 20;
 const PAGE_SIZE_LARGE = 50;
 
+const SORT_ICON_COMPONENTS: Record<string, Type<unknown>> = {
+  expand_less: ExpandLessIconComponent,
+  expand_more: ExpandMoreIconComponent,
+  unfold_more: UnfoldMoreIconComponent,
+};
+
 @Component({
   selector: 'app-history-result-table',
-  imports: [CurrencyPipe, HistoryMobileSortComponent],
+  imports: [
+    CurrencyPipe,
+    NgComponentOutlet,
+    HistoryMobileSortComponent,
+    CalendarMonthIconComponent,
+    ErrorIconComponent,
+    DeleteIconComponent,
+    ChevronLeftIconComponent,
+    ChevronRightIconComponent,
+  ],
   templateUrl: './history-result-table.component.html',
   styleUrls: ['./history-result-table.component.css'],
 })
@@ -70,8 +93,13 @@ export class HistoryResultTableComponent {
     this.#tableService.getItemRangeLabel(this.currentPage(), this.pageSize(), this.totalCount()),
   );
 
-  // Pre-computed dictionary map of column sort icons to prevent unnecessary cycle evaluations in template (Rule 5)
-  readonly sortIcons = computed(() => this.#tableService.getSortIconMap(this.sortState()));
+  // Pre-computed dictionary map of column sort icon components
+  readonly sortIcons = computed(() => {
+    const iconNames = this.#tableService.getSortIconMap(this.sortState());
+    return Object.fromEntries(
+      Object.entries(iconNames).map(([key, name]) => [key, SORT_ICON_COMPONENTS[name] ?? UnfoldMoreIconComponent]),
+    ) as Record<keyof Expense, Type<unknown>>;
+  });
 
   protected onSort(col: keyof Expense): void {
     const current = this.sortState();

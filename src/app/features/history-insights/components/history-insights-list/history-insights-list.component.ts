@@ -1,9 +1,16 @@
 import type { AiChatState } from '@/features/history-insights/interfaces/history-insights-state.interface';
 import type { Insight } from '@/core/insights/insights-response.interface';
-import { Component, computed, input } from '@angular/core';
+import { ChatBubbleIconComponent } from '@/shared/ui/icons/chat-bubble-icon.component';
+import { ErrorIconComponent } from '@/shared/ui/icons/error-icon.component';
+import { InfoIconComponent } from '@/shared/ui/icons/info-icon.component';
+import { PaymentsIconComponent } from '@/shared/ui/icons/payments-icon.component';
+import { TrendingUpIconComponent } from '@/shared/ui/icons/trending-up-icon.component';
+import { NgComponentOutlet } from '@angular/common';
+import { Component, computed, input, type Type } from '@angular/core';
 
 @Component({
   selector: 'app-history-insights-list',
+  imports: [NgComponentOutlet, ChatBubbleIconComponent],
   template: `
     <div class="chat-insights-list">
       @if (status() === 'thinking' && insights().length === 0) {
@@ -24,9 +31,7 @@ import { Component, computed, input } from '@angular/core';
           "
         >
           <header class="chat-insight-card-header">
-            <span class="material-symbols-outlined text-lg">
-              {{ insight.icon }}
-            </span>
+            <ng-container [ngComponentOutlet]="insight.icon" />
             <h3 class="chat-insight-card-title">{{ insight.title }}</h3>
           </header>
           <p class="chat-insight-card-desc">{{ insight.message }}</p>
@@ -35,7 +40,7 @@ import { Component, computed, input } from '@angular/core';
 
       @if (showWelcomeBox()) {
         <div class="chat-welcome-box">
-          <span class="material-symbols-outlined chat-welcome-icon">chat_bubble</span>
+          <app-chat-bubble-icon class="chat-welcome-icon" />
           <p>Type a question above and click <strong>Ask Gemma</strong> to extract financial insights.</p>
         </div>
       }
@@ -49,18 +54,18 @@ export class HistoryInsightsListComponent {
   readonly showWelcomeBox = input.required<boolean>();
   readonly isQueryUnsafe = input.required<boolean>();
 
-  // Lookup map to associate categories to Material symbols (Rule 11 lookup pattern)
-  protected readonly iconMap: Partial<Record<Insight['type'], string>> = {
-    anomaly: 'error',
-    saving: 'payments',
-    trend: 'trending_up',
+  // Lookup map to associate categories to icon components
+  protected readonly iconMap: Partial<Record<Insight['type'], Type<unknown>>> = {
+    anomaly: ErrorIconComponent,
+    saving: PaymentsIconComponent,
+    trend: TrendingUpIconComponent,
   };
 
-  // Resolve icons using mapped lookup (Rule 5 arrow shortcut is fully satisfied)
+  // Resolve icons using mapped lookup
   readonly insightsWithIcons = computed(() =>
     this.insights().map((insight) => ({
       ...insight,
-      icon: this.iconMap[insight.type] ?? 'info',
+      icon: this.iconMap[insight.type] ?? InfoIconComponent,
     })),
   );
 }

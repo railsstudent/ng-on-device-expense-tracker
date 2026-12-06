@@ -17,7 +17,7 @@
         <!-- Interactive Progress Loading Overlay -->
         <div class="loading-overlay">
           <div class="rotating mb-2">
-            <span class="material-symbols-outlined loading-icon">progress_activity</span>
+            <app-progress-activity-icon class="loading-icon" />
           </div>
           <div class="loading-title">Reading photo...</div>
           <div class="progress-bar-container">
@@ -27,7 +27,7 @@
         </div>
       } @else {
         <!-- Normal Dropzone Contents -->
-        <span class="material-symbols-outlined upload-icon">cloud_upload</span>
+        <app-cloud-upload-icon class="upload-icon" />
         <span class="dropzone-title">Drag &amp; drop receipt photo here</span>
         <span class="dropzone-subtitle">or click to browse files from your computer</span>
         <input
@@ -44,7 +44,7 @@
     <div class="preview-area">
       <img [src]="previewUrl()" alt="Receipt Preview" class="receipt-preview-img" />
       <button class="clear-preview-btn" (click)="clearPreview()" aria-label="Remove image">
-        <span class="material-symbols-outlined">close</span>
+        <app-close-icon />
       </button>
     </div>
   }
@@ -53,7 +53,7 @@
   @if (previewUrl()) {
     <div class="status-badge-container">
       <span class="status-badge">
-        <span class="material-symbols-outlined badge-icon">task_alt</span>
+        <app-task-alt-icon class="badge-icon" />
         Receipt image loaded
         @if (fileSizeText()) {
           ({{ fileSizeText() }})
@@ -64,7 +64,7 @@
 
   @if (errorMessage()) {
     <div class="error-banner">
-      <span class="material-symbols-outlined error-icon">warning</span>
+      <app-warning-icon class="error-icon" />
       <p class="error-text">{{ errorMessage() }}</p>
     </div>
   }

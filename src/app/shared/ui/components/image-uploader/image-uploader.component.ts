@@ -1,3 +1,8 @@
+import { CloseIconComponent } from '@/shared/ui/icons/close-icon.component';
+import { CloudUploadIconComponent } from '@/shared/ui/icons/cloud-upload-icon.component';
+import { ProgressActivityIconComponent } from '@/shared/ui/icons/progress-activity-icon.component';
+import { TaskAltIconComponent } from '@/shared/ui/icons/task-alt-icon.component';
+import { WarningIconComponent } from '@/shared/ui/icons/warning-icon.component';
 import { Component, computed, output, signal } from '@angular/core';
 import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB, SIZE_KB, SIZE_MB } from './consts/image-uploader.const';
 import type { ImageUploaderState } from './interfaces/image-uploader-state.interface';
@@ -6,6 +11,13 @@ const PERCENTAGE_MAX = 100;
 
 @Component({
   selector: 'app-image-uploader',
+  imports: [
+    ProgressActivityIconComponent,
+    CloudUploadIconComponent,
+    CloseIconComponent,
+    TaskAltIconComponent,
+    WarningIconComponent,
+  ],
   templateUrl: './image-uploader.component.html',
   styleUrls: ['./image-uploader.component.css'],
 })

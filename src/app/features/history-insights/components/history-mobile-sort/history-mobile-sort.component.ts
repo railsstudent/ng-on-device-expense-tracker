@@ -1,3 +1,4 @@
+import { SortIconComponent } from '@/shared/ui/icons/sort-icon.component';
 import { Component, input, output } from '@angular/core';
 import type {
   TableSortState,
@@ -7,6 +8,7 @@ import type { Expense } from '@/shared/interfaces/expense.interface';
 
 @Component({
   selector: 'app-history-mobile-sort',
+  imports: [SortIconComponent],
   templateUrl: './history-mobile-sort.component.html',
   styleUrls: ['./history-mobile-sort.component.css'],
 })

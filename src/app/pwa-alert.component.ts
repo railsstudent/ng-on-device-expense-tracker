@@ -1,17 +1,20 @@
 import { PwaService } from '@/pwa.service';
+import { CloseIconComponent } from '@/shared/ui/icons/close-icon.component';
+import { SystemUpdateAltIconComponent } from '@/shared/ui/icons/system-update-alt-icon.component';
 import { Component, inject, linkedSignal } from '@angular/core';
 
 @Component({
   selector: 'app-pwa-alert',
+  imports: [SystemUpdateAltIconComponent, CloseIconComponent],
   template: `
     @if (updateAvailable() && !isDismissed()) {
       <div class="pwa-alert-container">
-        <span class="material-symbols-outlined pwa-alert-icon">system_update_alt</span>
+        <app-system-update-alt-icon class="pwa-alert-icon" />
         <div class="pwa-alert-text">New version</div>
         <div class="pwa-alert-actions">
           <button (click)="reloadApp()" class="pwa-alert-btn-reload" aria-label="Reload">Reload</button>
           <button (click)="dismissAlert()" class="pwa-alert-btn-dismiss" aria-label="Dismiss">
-            <span class="material-symbols-outlined text-sm">close</span>
+            <app-close-icon class="size-4" />
           </button>
         </div>
       </div>

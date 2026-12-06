@@ -1,16 +1,17 @@
 import type { NavLink } from '@/app.routes';
+import { BoltIconComponent } from '@/shared/ui/icons/bolt-icon.component';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-navigation',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, BoltIconComponent],
   template: `
     <header class="app-navigation">
       <div class="nav-container">
         <!-- Left Side: Logo -->
         <div class="nav-logo" routerLink="/extract">
-          <span class="material-symbols-outlined logo-icon">bolt</span>
+          <app-bolt-icon class="logo-icon" />
           <span class="logo-text">Expense Tracker</span>
         </div>
 
@@ -29,14 +30,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         </nav>
 
         <!-- Right Side: Utility Icons -->
-        <div class="nav-actions">
-          <button class="icon-button" aria-label="Settings">
-            <span class="material-symbols-outlined">settings</span>
-          </button>
-          <button class="icon-button" aria-label="Profile">
-            <span class="material-symbols-outlined">account_circle</span>
-          </button>
-        </div>
+        <div class="nav-actions"></div>
       </div>
     </header>
   `,

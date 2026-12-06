@@ -8,6 +8,7 @@ import type {
 } from '@/features/history-insights/interfaces/history-insights-state.interface';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import { ConfirmDialogComponent } from '@/shared/ui/components/confirm-dialog/confirm-dialog.component';
+import { WarningIconComponent } from '@/shared/ui/icons/warning-icon.component';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { HistoryInsightsService } from './services/history-insights.service';
@@ -19,6 +20,7 @@ import { HistoryInsightsService } from './services/history-insights.service';
     HistoryResultTableComponent,
     HistoryInsightsChatComponent,
     ConfirmDialogComponent,
+    WarningIconComponent,
     CurrencyPipe,
   ],
   templateUrl: './history-insights.component.html',

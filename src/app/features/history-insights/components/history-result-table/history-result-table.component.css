@@ -60,6 +60,11 @@
   @apply flex items-center justify-end gap-1;
 }
 
+.table-header-content .app-icon,
+.table-header-content-right .app-icon {
+  @apply size-4 opacity-70;
+}
+
 .table-body-row {
   @apply border-b border-slate-100 hover:bg-slate-50/80 transition-all;
 }

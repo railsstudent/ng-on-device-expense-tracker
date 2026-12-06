@@ -44,8 +44,6 @@
     "@commitlint/cli": "^21.2.1",
     "@commitlint/config-conventional": "^21.2.0",
     "@eslint/js": "^10.0.1",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/material-symbols-outlined": "^5.3.2",
     "@tailwindcss/postcss": "4.3.3",
     "angular-eslint": "22.1.0",
     "cspell": "10.3.0",

@@ -81,8 +81,8 @@
   @apply bg-slate-950/85;
 }
 
-.clear-preview-btn .material-symbols-outlined {
-  @apply text-lg;
+.clear-preview-btn .app-icon {
+  @apply size-[18px];
 }
 
 /* Image loaded status badge */
