@@ -4,7 +4,6 @@
       <h3 class="title-text">Local AI Model Status</h3>
       <span class="subtitle-text">Processing remains securely on-device. No data leaves your machine.</span>
     </div>
-    <app-visibility-off-icon class="status-icon" />
   </div>
 
   @if (!isAllDownloaded()) {
@@ -50,12 +49,9 @@
         @if (isDownloading()) {
           <app-sync-icon class="rotating" />
           DOWNLOADING MODELS...
-        } @else if (hasError()) {
-          <app-refresh-icon />
-          RETRY DOWNLOAD
         } @else {
           <app-cloud-download-icon />
-          DOWNLOAD ALL MODELS
+          {{ hasError() ? 'RETRY DOWNLOAD' : 'DOWNLOAD ALL MODELS' }}
         }
       </button>
     </div>
@@ -63,7 +59,6 @@
     <!-- Already Downloaded/Active State -->
     <div class="status-box active-status">
       <div class="active-badge">
-        <app-check-circle-icon class="check-icon" />
         <div class="active-info">
           <div class="active-title">Local AI Models Active</div>
           <div class="active-desc">On-device inference &amp; guardrails are fully functional &amp; offline ready.</div>

@@ -32,10 +32,6 @@
   @apply font-sans text-xs text-slate-500;
 }
 
-.status-icon {
-  @apply text-slate-400 text-xl;
-}
-
 .status-box {
   @apply bg-slate-50 rounded-lg p-3 flex flex-col gap-3;
 }

@@ -17,7 +17,7 @@
         <!-- Interactive Progress Loading Overlay -->
         <div class="loading-overlay">
           <div class="rotating mb-2">
-            <app-progress-activity-icon class="loading-icon" />
+            <app-sync-icon class="loading-icon" />
           </div>
           <div class="loading-title">Reading photo...</div>
           <div class="progress-bar-container">
@@ -53,7 +53,6 @@
   @if (previewUrl()) {
     <div class="status-badge-container">
       <span class="status-badge">
-        <app-task-alt-icon class="badge-icon" />
         Receipt image loaded
         @if (fileSizeText()) {
           ({{ fileSizeText() }})

@@ -39,7 +39,7 @@
       <div class="form-field flex-1">
         <label class="field-label" for="date-input">TRANSACTION DATE / 交易日期</label>
         <div class="input-wrapper">
-          <app-calendar-today-icon class="field-icon" />
+          <app-calendar-month-icon class="field-icon" />
           <input type="date" id="date-input" class="form-input" [formField]="verificationForm.transactionDate" />
         </div>
         @if (verificationForm.transactionDate().touched() && verificationForm.transactionDate().errors().length) {
@@ -85,7 +85,7 @@
     <!-- Sticky Action Button inside Card -->
     <div class="form-actions">
       <button type="button" class="reset-btn" [disabled]="isSaving()" (click)="onClearForm()">
-        <app-restart-alt-icon />
+        <app-sync-icon />
         CLEAR FORM
       </button>
 

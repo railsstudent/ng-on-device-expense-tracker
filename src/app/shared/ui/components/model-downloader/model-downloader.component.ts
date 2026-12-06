@@ -1,21 +1,12 @@
 import { WINDOW } from '@/core/tokens/window.const';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
-import { CheckCircleIconComponent } from '@/shared/ui/icons/check-circle-icon.component';
 import { CloudDownloadIconComponent } from '@/shared/ui/icons/cloud-download-icon.component';
-import { RefreshIconComponent } from '@/shared/ui/icons/refresh-icon.component';
 import { SyncIconComponent } from '@/shared/ui/icons/sync-icon.component';
-import { VisibilityOffIconComponent } from '@/shared/ui/icons/visibility-off-icon.component';
 import { Component, computed, inject } from '@angular/core';
 
 @Component({
   selector: 'app-model-downloader',
-  imports: [
-    VisibilityOffIconComponent,
-    SyncIconComponent,
-    RefreshIconComponent,
-    CloudDownloadIconComponent,
-    CheckCircleIconComponent,
-  ],
+  imports: [SyncIconComponent, CloudDownloadIconComponent],
   templateUrl: './model-downloader.component.html',
   styleUrls: ['./model-downloader.component.css'],
 })

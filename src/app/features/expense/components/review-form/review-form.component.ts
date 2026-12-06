@@ -1,6 +1,5 @@
 import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
-import { CalendarTodayIconComponent } from '@/shared/ui/icons/calendar-today-icon.component';
-import { RestartAltIconComponent } from '@/shared/ui/icons/restart-alt-icon.component';
+import { CalendarMonthIconComponent } from '@/shared/ui/icons/calendar-month-icon.component';
 import { SaveIconComponent } from '@/shared/ui/icons/save-icon.component';
 import { SellIconComponent } from '@/shared/ui/icons/sell-icon.component';
 import { StorefrontIconComponent } from '@/shared/ui/icons/storefront-icon.component';
@@ -18,9 +17,8 @@ const MIN_EXPENSE_AMOUNT = 0.01;
     FormField,
     WarningIconComponent,
     StorefrontIconComponent,
-    CalendarTodayIconComponent,
+    CalendarMonthIconComponent,
     SellIconComponent,
-    RestartAltIconComponent,
     SyncIconComponent,
     SaveIconComponent,
   ],
