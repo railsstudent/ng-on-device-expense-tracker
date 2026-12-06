@@ -1,10 +1,9 @@
-import { DatabaseService } from '@/core/services/database.service';
 import { ReviewFormComponent } from '@/features/expense/components/review-form/review-form.component';
 import type { ExtractedExpense } from '@/shared/interfaces/expense.interface';
-import { ToastService } from '@/shared/ui/components/toast/services/toast.service';
 import { ImageUploaderComponent } from '@/shared/ui/components/image-uploader/image-uploader.component';
 import { ModelDownloaderComponent } from '@/shared/ui/components/model-downloader/model-downloader.component';
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { ToastService } from '@/shared/ui/components/toast/services/toast.service';
+import { Component, inject, injectAsync, signal, viewChild } from '@angular/core';
 
 const PREVIEW_LOG_LENGTH = 50;
 
@@ -15,7 +14,9 @@ const PREVIEW_LOG_LENGTH = 50;
   styleUrls: ['./extract-expense.component.css'],
 })
 export default class ExtractExpenseComponent {
-  readonly #databaseService = inject(DatabaseService);
+  readonly #databaseServiceAsync = injectAsync(() =>
+    import('@/core/services/database.service').then((m) => m.DatabaseService),
+  );
   readonly #toastService = inject(ToastService);
   private readonly reviewForm = viewChild(ReviewFormComponent);
 
@@ -42,7 +43,8 @@ export default class ExtractExpenseComponent {
     console.log('Action: Save Expense Triggered with validated fields:', data);
     this.isSaving.set(true);
     try {
-      await this.#databaseService.insert(data);
+      const databaseService = await this.#databaseServiceAsync();
+      await databaseService.insert(data);
       console.log('Action: Expense successfully persisted in IndexedDB.');
       this.#toastService.success('Expense successfully saved!');
 

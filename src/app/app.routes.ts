@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import ExtractExpenseComponent from './features/expense/components/extract-expense/extract-expense.component';
 
 const ROUTE_PATHS = {
   EXTRACT: 'extract',
@@ -21,7 +22,7 @@ export const routes: Routes = [
   {
     path: ROUTE_PATHS.EXTRACT,
     title: 'Extract Expense',
-    loadComponent: () => import('./features/expense/components/extract-expense/extract-expense.component'),
+    component: ExtractExpenseComponent,
   },
   {
     path: ROUTE_PATHS.HISTORY,
