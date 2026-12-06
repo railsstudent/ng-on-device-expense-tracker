@@ -28,6 +28,11 @@
                 "glob": "**/*",
                 "input": "node_modules/@mediapipe/tasks-decision/wasm",
                 "output": "/wasm"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@mediapipe/tasks-retrieval/wasm",
+                "output": "/wasm-retrieval"
               }
             ],
             "styles": ["src/styles.css"],
