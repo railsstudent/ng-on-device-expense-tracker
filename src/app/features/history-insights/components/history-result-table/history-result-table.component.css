@@ -69,6 +69,11 @@
   @apply border-b border-slate-100 hover:bg-slate-50/80 transition-all;
 }
 
+.table-body-row-highlighted {
+  @apply bg-indigo-50/70 hover:bg-indigo-100/70;
+  box-shadow: inset 3px 0 0 rgb(99 102 241);
+}
+
 .table-cell-merchant {
   @apply px-4 py-3.5 font-semibold text-slate-800 max-w-[200px] truncate;
 }

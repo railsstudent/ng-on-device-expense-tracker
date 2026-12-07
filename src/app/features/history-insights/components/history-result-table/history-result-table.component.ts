@@ -48,6 +48,7 @@ export class HistoryResultTableComponent {
   // Pure data input; table state, paging, and sorting are completely encapsulated internally
   readonly expenses = input.required<Expense[]>();
   readonly hasSearched = input.required<boolean>();
+  readonly highlightedIds = input.required<Set<number>>();
 
   readonly deleteRequest = output<Expense>();
 

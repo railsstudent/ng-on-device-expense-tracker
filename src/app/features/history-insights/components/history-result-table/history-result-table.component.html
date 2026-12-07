@@ -36,7 +36,10 @@
       </thead>
       <tbody>
         @for (item of paginatedExpenses(); track item.id) {
-          <tr class="table-body-row">
+          <tr
+            class="table-body-row"
+            [class.table-body-row-highlighted]="item.id !== undefined && highlightedIds().has(item.id)"
+          >
             <td data-label="Merchant" class="table-cell-merchant" [title]="item.merchantName">
               {{ item.merchantName }}
             </td>

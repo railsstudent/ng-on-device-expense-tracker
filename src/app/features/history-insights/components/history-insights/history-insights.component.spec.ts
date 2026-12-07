@@ -20,6 +20,7 @@ describe('HistoryInsightsComponent', () => {
       { id: 2, merchantName: 'Texaco', amount: 45.0, transactionDate: '2026-08-05', category: 'Auto' },
     ]),
     deleteExpense: vi.fn().mockResolvedValue(undefined),
+    findRelevantExpenses: vi.fn().mockResolvedValue([]),
     streamInsights: vi.fn().mockImplementation(async function* () {
       await Promise.resolve();
       yield {
@@ -117,6 +118,79 @@ describe('HistoryInsightsComponent', () => {
       expect(results.length).toBe(2);
       expect(results[0].title).toBe('Second Query');
       expect(results[1].title).toBe('Second Query Done');
+    });
+  });
+
+  describe('Semantic Retrieval & Highlighting', () => {
+    const coffeeExpense: Expense = {
+      id: 1,
+      merchantName: 'Starbucks',
+      amount: 8.5,
+      transactionDate: '2026-08-02',
+      category: 'dining',
+    };
+    const autoExpense: Expense = {
+      id: 2,
+      merchantName: 'Whole Foods',
+      amount: 45.0,
+      transactionDate: '2026-08-05',
+      category: 'groceries',
+    };
+
+    it('should highlight matched IDs and stream only matched expenses when retrieval finds matches', async () => {
+      component.expenses.set([coffeeExpense, autoExpense]);
+      mockService.findRelevantExpenses.mockResolvedValueOnce([coffeeExpense]);
+
+      await component.onAskGemma('coffee');
+
+      expect(mockService.findRelevantExpenses).toHaveBeenCalledWith('coffee', [coffeeExpense, autoExpense]);
+      expect(component.highlightedExpenseIds()).toEqual(new Set([1]));
+      expect(mockService.streamInsights).toHaveBeenCalledWith('coffee', [coffeeExpense]);
+    });
+
+    it('should use Fallback Context and empty highlights when retrieval returns 0 matches', async () => {
+      const ledger = [coffeeExpense, autoExpense];
+      component.expenses.set(ledger);
+      mockService.findRelevantExpenses.mockResolvedValueOnce([]);
+
+      await component.onAskGemma('what was my highest expense?');
+
+      expect(component.highlightedExpenseIds().size).toBe(0);
+      expect(mockService.streamInsights).toHaveBeenCalledWith('what was my highest expense?', ledger);
+    });
+
+    it('should clear highlightedExpenseIds on onSearch and before a new onAskGemma', async () => {
+      component.expenses.set([coffeeExpense, autoExpense]);
+      component.highlightedExpenseIds.set(new Set([1, 2]));
+
+      await component.onSearch({ startDate: '2026-08-01', endDate: '2026-08-10' });
+      expect(component.highlightedExpenseIds().size).toBe(0);
+
+      component.highlightedExpenseIds.set(new Set([1]));
+      let resolveRetrieval: ((value: Expense[]) => void) | undefined;
+      mockService.findRelevantExpenses.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRetrieval = resolve;
+          }),
+      );
+
+      const askPromise = component.onAskGemma('fuel');
+      expect(component.highlightedExpenseIds().size).toBe(0);
+
+      resolveRetrieval?.([autoExpense]);
+      await askPromise;
+      expect(component.highlightedExpenseIds()).toEqual(new Set([2]));
+    });
+
+    it('should prune deleted expense id from highlightedExpenseIds in onDeleteConfirmed', async () => {
+      component.expenses.set([coffeeExpense, autoExpense]);
+      component.highlightedExpenseIds.set(new Set([1, 2]));
+
+      component.openDeleteConfirmation(coffeeExpense);
+      await component.onDeleteConfirmed();
+
+      expect(component.highlightedExpenseIds()).toEqual(new Set([2]));
     });
   });
 });

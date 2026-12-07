@@ -1,14 +1,15 @@
 import { InsightService } from '@/core/insights/insight.service';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import type { InsightsResponse } from '@/core/insights/insights-response.interface';
-import { inject, injectAsync, onIdle, Service } from '@angular/core';
+import { inject, injectAsync, Service } from '@angular/core';
 
 @Service()
 export class HistoryInsightsService {
   readonly #insightService = inject(InsightService);
-  readonly #getDbService = injectAsync(() => import('@/core/db/database.service').then((m) => m.DatabaseService), {
-    prefetch: onIdle,
-  });
+  readonly #getDbService = injectAsync(() => import('@/core/db/database.service').then((m) => m.DatabaseService));
+  readonly #expenseEmbeddingServiceAsync = injectAsync(() =>
+    import('@/core/embedding/expense-embedding.service').then((m) => m.ExpenseEmbeddingService),
+  );
 
   // Directly reference already-read-only signals to simplify the reactive graph and keep core engine hidden
   readonly aiStatus = this.#insightService.status;
@@ -28,6 +29,12 @@ export class HistoryInsightsService {
   async deleteExpense(id: number): Promise<void> {
     const db = await this.#getDbService();
     return db.delete(id);
+  }
+
+  async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
+    const expenseEmbeddingService = await this.#expenseEmbeddingServiceAsync();
+    const trimmedQuery = query.trim();
+    return expenseEmbeddingService.findRelevantExpenses(trimmedQuery, expenses);
   }
 
   /**

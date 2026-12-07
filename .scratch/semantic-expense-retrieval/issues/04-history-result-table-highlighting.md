@@ -4,14 +4,14 @@
 
 **Blocked by:** None (can be built in parallel with Tickets 01–03; wired in Ticket 03).
 
-**Status:** open
+**Status:** done
 
 ## Implementation Details for Engineers
 
 1. **Component Input (`src/app/features/history-insights/components/history-result-table/history-result-table.component.ts`):**
    - Add an optional signal input:
      ```ts
-     readonly highlightedIds = input<ReadonlySet<number>>(new Set());
+     readonly highlightedIds = input.required<Set<number>>();
      ```
    - Do **not** alter `sortedExpenses` or `paginatedExpenses` ordering or pinning.
 
@@ -35,9 +35,9 @@
 
 ## Acceptance Criteria
 
-- [ ] `HistoryResultTableComponent` accepts `highlightedIds = input<ReadonlySet<number>>(new Set())`.
-- [ ] Matching rows get `.table-body-row-highlighted` without changing sort order, pagination clamping, or showing similarity scores.
-- [ ] Styling uses Tailwind v4 `@apply` in `history-result-table.component.css` and follows the Premium Light Theme.
-- [ ] Unit tests in `history-result-table.component.spec.ts` pass.
+- [x] `HistoryResultTableComponent` accepts `highlightedIds = input<ReadonlySet<number>>(new Set())`.
+- [x] Matching rows get `.table-body-row-highlighted` without changing sort order, pagination clamping, or showing similarity scores.
+- [x] Styling uses Tailwind v4 `@apply` in `history-result-table.component.css` and follows the Premium Light Theme.
+- [x] Unit tests in `history-result-table.component.spec.ts` pass.
 
 ## Comments

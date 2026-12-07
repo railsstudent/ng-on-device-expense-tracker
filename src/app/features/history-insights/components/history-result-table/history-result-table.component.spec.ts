@@ -50,6 +50,7 @@ describe('HistoryResultTableComponent', () => {
     it('should render table rows when hasSearched is true and list has records', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       fixture.detectChanges();
 
       const rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
@@ -62,6 +63,7 @@ describe('HistoryResultTableComponent', () => {
     it('should change sort column and order on clicking sort headers', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       fixture.detectChanges();
 
       const headers = fixture.debugElement.queryAll(By.css('.table-header-th, .table-header-th-right'));
@@ -84,6 +86,7 @@ describe('HistoryResultTableComponent', () => {
     it('should update current page when clicking next and prev pagination buttons', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       component.pageSize.set(2); // 3 items / page size of 2 -> 2 pages
       fixture.detectChanges();
 
@@ -105,6 +108,7 @@ describe('HistoryResultTableComponent', () => {
     it('should adjust page size and reset current page on dropdown selection change', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       component.currentPage.set(2);
       fixture.detectChanges();
 
@@ -125,6 +129,7 @@ describe('HistoryResultTableComponent', () => {
 
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       fixture.detectChanges();
 
       const deleteButtons = fixture.debugElement.queryAll(By.css('button.table-delete-button'));
@@ -139,6 +144,7 @@ describe('HistoryResultTableComponent', () => {
     it('should assign correct title attributes on merchant and category cells for hover tooltips', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       fixture.detectChanges();
 
       const merchantCell = fixture.debugElement.query(By.css('.table-cell-merchant')).nativeElement;
@@ -151,6 +157,7 @@ describe('HistoryResultTableComponent', () => {
     it('should assign correct data-label attributes on table cells for responsive lists', () => {
       fixture.componentRef.setInput('expenses', mockExpenses);
       fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set());
       fixture.detectChanges();
 
       const merchantCell = fixture.debugElement.query(By.css('.table-cell-merchant')).nativeElement;
@@ -164,6 +171,75 @@ describe('HistoryResultTableComponent', () => {
       expect(dateCell.getAttribute('data-label')).toBe('Date');
       expect(categoryCell.getAttribute('data-label')).toBe('Category');
       expect(actionsCell.getAttribute('data-label')).toBe('Actions');
+    });
+  });
+
+  describe('Semantic Retrieval Row Highlighting', () => {
+    it('should highlight matching rows without altering row order', () => {
+      fixture.componentRef.setInput('expenses', mockExpenses);
+      fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set([2]));
+      fixture.detectChanges();
+
+      const rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows.length).toBe(3);
+      expect(rows[0].nativeElement.textContent).toContain('Burger King');
+      expect(rows[0].nativeElement.classList.contains('table-body-row-highlighted')).toBe(false);
+      expect(rows[1].nativeElement.textContent).toContain('Office Depot');
+      expect(rows[1].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
+      expect(rows[2].nativeElement.textContent).toContain('apple store');
+      expect(rows[2].nativeElement.classList.contains('table-body-row-highlighted')).toBe(false);
+    });
+
+    it('should preserve highlights when sorting columns', () => {
+      fixture.componentRef.setInput('expenses', mockExpenses);
+      fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set([1]));
+      fixture.detectChanges();
+
+      const amountHeader = fixture.debugElement.queryAll(By.css('.table-header-th, .table-header-th-right'))[1];
+      amountHeader.triggerEventHandler('click', null);
+      fixture.detectChanges();
+
+      let rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows[0].nativeElement.textContent).toContain('Burger King');
+      expect(rows[0].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
+
+      amountHeader.triggerEventHandler('click', null);
+      fixture.detectChanges();
+
+      rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows[2].nativeElement.textContent).toContain('Burger King');
+      expect(rows[2].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
+    });
+
+    it('should preserve highlights across pagination navigation', () => {
+      fixture.componentRef.setInput('expenses', mockExpenses);
+      fixture.componentRef.setInput('hasSearched', true);
+      fixture.componentRef.setInput('highlightedIds', new Set([1, 3]));
+      component.pageSize.set(2);
+      fixture.detectChanges();
+
+      let rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows.length).toBe(2);
+      expect(rows[0].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
+      expect(rows[1].nativeElement.classList.contains('table-body-row-highlighted')).toBe(false);
+
+      const nextButton = fixture.debugElement.query(By.css('button[aria-label="Next Page"]'));
+      nextButton.triggerEventHandler('click', null);
+      fixture.detectChanges();
+
+      rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows.length).toBe(1);
+      expect(rows[0].nativeElement.textContent).toContain('apple store');
+      expect(rows[0].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
+
+      const prevButton = fixture.debugElement.query(By.css('button[aria-label="Previous Page"]'));
+      prevButton.triggerEventHandler('click', null);
+      fixture.detectChanges();
+
+      rows = fixture.debugElement.queryAll(By.css('.table-body-row'));
+      expect(rows[0].nativeElement.classList.contains('table-body-row-highlighted')).toBe(true);
     });
   });
 });

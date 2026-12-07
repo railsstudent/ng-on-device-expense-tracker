@@ -3,8 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { HistoryInsightsService } from '@/features/history-insights/components/history-insights/services/history-insights.service';
 import { DatabaseService } from '@/core/db/database.service';
+import { ExpenseEmbeddingService } from '@/core/embedding/expense-embedding.service';
 import { InsightService } from '@/core/insights/insight.service';
 import type { InsightsResponse } from '@/core/insights/insights-response.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 
 describe('HistoryInsightsService', () => {
   let service: HistoryInsightsService;
@@ -29,6 +31,10 @@ describe('HistoryInsightsService', () => {
     }),
   };
 
+  const mockEmbeddingService = {
+    findRelevantExpenses: vi.fn().mockResolvedValue([]),
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.resetTestingModule();
@@ -37,6 +43,7 @@ describe('HistoryInsightsService', () => {
         HistoryInsightsService,
         { provide: DatabaseService, useValue: mockDbService },
         { provide: InsightService, useValue: mockInsightService },
+        { provide: ExpenseEmbeddingService, useValue: mockEmbeddingService },
       ],
     });
     service = TestBed.inject(HistoryInsightsService);
@@ -74,6 +81,21 @@ describe('HistoryInsightsService', () => {
       expect(mockInsightService.streamInsights).toHaveBeenCalledWith('show my dining trends', []);
       expect(streamResults.length).toBe(1);
       expect(streamResults[0].insights[0].title).toBe('Trend Found');
+    });
+  });
+
+  describe('Semantic Expense Retrieval Delegation (injectAsync)', () => {
+    it('should asynchronously resolve ExpenseEmbeddingService and return matched expenses', async () => {
+      const expenses: Expense[] = [
+        { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
+        { id: 2, merchantName: 'Whole Foods', amount: 72.0, transactionDate: '2026-08-11', category: 'groceries' },
+      ];
+      mockEmbeddingService.findRelevantExpenses.mockResolvedValueOnce([expenses[0]]);
+
+      const result = await service.findRelevantExpenses('coffee', expenses);
+
+      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith('coffee', expenses);
+      expect(result).toEqual([expenses[0]]);
     });
   });
 });

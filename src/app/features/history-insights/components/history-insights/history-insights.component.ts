@@ -37,6 +37,7 @@ export default class HistoryInsightsComponent {
   readonly hasSearched = signal(false);
   readonly streamingResponse = signal<InsightsResponse>({ insights: [] });
   readonly pendingDeleteExpense = signal<Expense | null>(null);
+  readonly highlightedExpenseIds = signal(new Set<number>());
 
   // Compute reactive AiChatState parameter object (Rule 5 arrow shortcut)
   readonly aiState = computed<AiChatState>(() => ({
@@ -50,6 +51,7 @@ export default class HistoryInsightsComponent {
 
   async onSearch(criteria: DateRangeSearch): Promise<void> {
     try {
+      this.highlightedExpenseIds.set(new Set());
       const list = await this.vm.loadExpenses(criteria.startDate, criteria.endDate);
       this.expenses.set(list);
       this.hasSearched.set(true);
@@ -71,6 +73,10 @@ export default class HistoryInsightsComponent {
         await this.vm.deleteExpense(expense.id);
         const currentList = this.expenses();
         const updatedList = currentList.filter((item) => item.id !== expense.id);
+        if (this.highlightedExpenseIds().has(expense.id)) {
+          const newHighlightedExpenseIds = new Set([...this.highlightedExpenseIds()].filter((id) => id !== expense.id));
+          this.highlightedExpenseIds.set(newHighlightedExpenseIds);
+        }
         this.expenses.set(updatedList);
       } catch (err) {
         console.error('Failed to delete expense record:', err);
@@ -92,9 +98,16 @@ export default class HistoryInsightsComponent {
 
     // Clear previous insights response immediately before querying
     this.streamingResponse.set({ insights: [] });
+    this.highlightedExpenseIds.set(new Set());
+    const matchedExpenses = await this.vm.findRelevantExpenses(trimmed, this.expenses());
+    const ids = matchedExpenses
+      .map((expense) => expense.id)
+      .filter((item): item is number => typeof item !== 'undefined');
+    this.highlightedExpenseIds.set(new Set(ids));
 
     try {
-      const generator = this.vm.streamInsights(trimmed, this.expenses());
+      const relevantOrFallbackExpenses = matchedExpenses?.length ? matchedExpenses : this.expenses();
+      const generator = this.vm.streamInsights(trimmed, relevantOrFallbackExpenses);
       for await (const response of generator) {
         // Display only the current query's streaming insights response
         this.streamingResponse.set(response);
