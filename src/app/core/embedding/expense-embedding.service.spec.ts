@@ -2,9 +2,11 @@ import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { WINDOW } from '@/core/tokens/window.const';
 import type { Expense } from '@/shared/interfaces/expense.interface';
+import { HttpClient } from '@angular/common/http';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { FilesetResolver, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExpenseEmbeddingService } from './expense-embedding.service';
 
@@ -33,6 +35,9 @@ describe('ExpenseEmbeddingService', () => {
   let mockCacheService: {
     getModelUrl: ReturnType<typeof vi.fn>;
   };
+  let mockHttpClient: {
+    get: ReturnType<typeof vi.fn>;
+  };
   let mockWindow: Partial<Window>;
 
   beforeEach(() => {
@@ -49,6 +54,10 @@ describe('ExpenseEmbeddingService', () => {
 
     mockCacheService = {
       getModelUrl: vi.fn().mockResolvedValue('blob:http://localhost/expense-embedder'),
+    };
+
+    mockHttpClient = {
+      get: vi.fn().mockReturnValue(of(new ArrayBuffer(8))),
     };
 
     mockWindow = {
@@ -75,6 +84,7 @@ describe('ExpenseEmbeddingService', () => {
       providers: [
         ExpenseEmbeddingService,
         { provide: AiModelCacheService, useValue: mockCacheService },
+        { provide: HttpClient, useValue: mockHttpClient },
         { provide: WINDOW, useValue: customWindow },
       ],
     });
@@ -88,12 +98,15 @@ describe('ExpenseEmbeddingService', () => {
       const result = await service.findRelevantExpenses('coffee spending', SAMPLE_EXPENSES);
 
       expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.EXPENSE_EMBEDDER);
+      expect(mockHttpClient.get).toHaveBeenCalledWith('blob:http://localhost/expense-embedder', {
+        responseType: 'arraybuffer',
+      });
       expect(FilesetResolver.forRetrievalTasks).toHaveBeenCalledWith(
         'https://railsstudent.github.io/ng-on-device-expense-tracker/wasm-retrieval',
       );
       expect(UniversalEmbedder.createFromOptions).toHaveBeenCalledWith(expect.anything(), {
         baseOptions: {
-          modelAssetPath: 'blob:http://localhost/expense-embedder',
+          modelAssetBuffer: expect.any(Uint8Array),
           delegate: 'GPU',
         },
       });
@@ -110,7 +123,7 @@ describe('ExpenseEmbeddingService', () => {
       }));
       vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
         const match = /Cafe (\d+)/.exec(expense.headName);
-        return match ? 0.5 + Number(match[1]) * 0.02 : 0;
+        return match ? 0.7 + Number(match[1]) * 0.01 : 0;
       });
       const service = createService();
 

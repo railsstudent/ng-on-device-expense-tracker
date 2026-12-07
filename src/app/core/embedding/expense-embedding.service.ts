@@ -3,11 +3,13 @@ import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate } from '@/core/ai/';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { WINDOW } from '@/core/tokens/window.const';
 import type { Expense } from '@/shared/interfaces/expense.interface';
+import { HttpClient } from '@angular/common/http';
 import { DestroyRef, inject, Service } from '@angular/core';
 import type { Embedding, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
+import { firstValueFrom } from 'rxjs';
 
 const WASM_DIR = 'wasm-retrieval';
-const DEFAULT_THRESHOLD = 0.3;
+const DEFAULT_THRESHOLD = 0.7;
 const DEFAULT_TOP_K = 15;
 
 interface ExpenseScore {
@@ -17,9 +19,10 @@ interface ExpenseScore {
 
 @Service()
 export class ExpenseEmbeddingService {
-  readonly #window = inject(WINDOW);
-  readonly #destroyRef = inject(DestroyRef);
-  readonly #cacheService = inject(AiModelCacheService);
+  #window = inject(WINDOW);
+  #destroyRef = inject(DestroyRef);
+  #cacheService = inject(AiModelCacheService);
+  #httpService = inject(HttpClient);
 
   #universalEmbedderPromise: Promise<UniversalEmbedder | null> | null = null;
   #cachedModelPath: string | null = null;
@@ -131,6 +134,9 @@ export class ExpenseEmbeddingService {
       return null;
     }
 
+    const arrayBuffer = await firstValueFrom(this.#httpService.get(modelAssetPath, { responseType: 'arraybuffer' }));
+    const modelAssetBuffer = new Uint8Array(arrayBuffer);
+
     const { FilesetResolver, UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
     const baseUri = this.#window?.document?.baseURI;
     const wasmPath = baseUri ? new URL(WASM_DIR, baseUri).href : WASM_DIR;
@@ -138,7 +144,7 @@ export class ExpenseEmbeddingService {
 
     return UniversalEmbedder.createFromOptions(wasmFileset, {
       baseOptions: {
-        modelAssetPath,
+        modelAssetBuffer,
         delegate,
       },
     });
