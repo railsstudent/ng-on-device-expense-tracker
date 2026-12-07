@@ -1,6 +1,7 @@
-import { AI_MODEL_IDS, AI_MODEL_URLS, type AiModelId } from '@/core/ai/ai-model.const';
-import { WINDOW } from '@/core/tokens/window.const';
+import type { AiModelId } from '@/core/ai';
+import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate } from '@/core/ai';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
+import { WINDOW } from '@/core/tokens/window.const';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { ChoiceQuestion, DecisionMaker } from '@mediapipe/tasks-decision';
 import { TOXIC_WORDS } from './ai-safety.const';
@@ -92,17 +93,6 @@ export class QueryGuardrailService {
     }
   }
 
-  private resolveDelegate(modelUrl: string): 'GPU' | 'CPU' | undefined {
-    const hasWebGpu = this.#window?.navigator && 'gpu' in this.#window.navigator;
-    if (hasWebGpu) {
-      return 'GPU';
-    }
-    if (modelUrl.endsWith('.litertlm')) {
-      return undefined;
-    }
-    return 'CPU';
-  }
-
   private pickTopVerdict(probabilities: Record<string, number>): QueryGuardrailVerdict {
     let bestVerdict: QueryGuardrailVerdict = 'off_topic';
     let highestProbability = INITIAL_MAX_PROBABILITY;
@@ -153,7 +143,7 @@ export class QueryGuardrailService {
   }
 
   private async initializeDecisionMaker(id: AiModelId): Promise<DecisionMaker | null> {
-    const delegate = this.resolveDelegate(AI_MODEL_URLS[id]);
+    const delegate = resolveDelegate(AI_MODEL_URLS[id], this.#window);
     if (!delegate) {
       return null;
     }

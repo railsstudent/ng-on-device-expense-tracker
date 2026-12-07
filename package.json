@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:once": "ng test --watch=false",
+    "test:spec": "ng test --watch=false --include",
     "check:cycles": "knip --cycles --reporter cycles",
     "lint": "ng lint && npm run check:cycles && knip --production && npm run cspell",
     "lint:fix": "eslint \"src/**/*.{ts,js,mjs}\" --fix",

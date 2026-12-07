@@ -28,6 +28,7 @@ ator
 biliti
 dexie
 embedder
+embeddinggemma
 ement
 ence
 enci

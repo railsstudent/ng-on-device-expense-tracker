@@ -168,4 +168,60 @@ describe('InsightService', () => {
     expect(service.status()).toBe('ready');
     expect(service.error()).toBeUndefined();
   });
+
+  it('should reuse active conversation when a new array has the same expense IDs', async () => {
+    for await (const chunk of service.streamInsights('Coffee spending', dummyExpenses)) {
+      expect(chunk).toBeDefined();
+    }
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
+
+    mockEngine.createConversation.mockClear();
+    mockConversation.sendMessage.mockClear();
+
+    const sameIdNewArray: Expense[] = dummyExpenses.map((expense) => ({ ...expense }));
+    for await (const chunk of service.streamInsights('Any follow-up on coffee?', sameIdNewArray)) {
+      expect(chunk).toBeDefined();
+    }
+
+    expect(mockEngine.createConversation).not.toHaveBeenCalled();
+    expect(mockConversation.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('should re-prime with updated summary and CSV when expense subset changes or falls back to full ledger', async () => {
+    const groceriesExpense: Expense = {
+      id: 2,
+      merchantName: 'Whole Foods',
+      amount: 78.4,
+      transactionDate: '2026-08-16',
+      category: 'groceries',
+    };
+    const fullLedger = [...dummyExpenses, groceriesExpense];
+
+    for await (const chunk of service.streamInsights('Coffee?', dummyExpenses)) {
+      expect(chunk).toBeDefined();
+    }
+
+    mockEngine.createConversation.mockClear();
+    mockConversation.sendMessage.mockClear();
+
+    for await (const chunk of service.streamInsights('Groceries?', [groceriesExpense])) {
+      expect(chunk).toBeDefined();
+    }
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
+    const groceriesPrompt = mockConversation.sendMessage.mock.calls[0][0] as string;
+    expect(groceriesPrompt).toContain('2026-08-16|groceries|Whole Foods|78.40');
+    expect(groceriesPrompt).not.toContain('Starbucks');
+
+    mockEngine.createConversation.mockClear();
+    mockConversation.sendMessage.mockClear();
+
+    for await (const chunk of service.streamInsights('Highest expense?', fullLedger)) {
+      expect(chunk).toBeDefined();
+    }
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
+    const fallbackPrompt = mockConversation.sendMessage.mock.calls[0][0] as string;
+    expect(fallbackPrompt).toContain('Starbucks');
+    expect(fallbackPrompt).toContain('Whole Foods');
+    expect(fallbackPrompt).toContain('"totalSpending":82.9');
+  });
 });

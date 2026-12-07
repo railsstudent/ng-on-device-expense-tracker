@@ -1,0 +1,216 @@
+import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
+import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
+import { WINDOW } from '@/core/tokens/window.const';
+import type { Expense } from '@/shared/interfaces/expense.interface';
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import { FilesetResolver, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ExpenseEmbeddingService } from './expense-embedding.service';
+
+vi.mock('@mediapipe/tasks-retrieval', () => ({
+  FilesetResolver: {
+    forRetrievalTasks: vi.fn(),
+  },
+  UniversalEmbedder: {
+    createFromOptions: vi.fn(),
+    cosineSimilarity: vi.fn(),
+  },
+}));
+
+const SAMPLE_EXPENSES: Expense[] = [
+  { id: 1, merchantName: 'Starbucks', category: 'dining', amount: 6.5, transactionDate: '2026-11-01' },
+  { id: 2, merchantName: 'Starbucks', category: 'dining', amount: 5.25, transactionDate: '2026-11-02' },
+  { id: 3, merchantName: 'Whole Foods', category: 'groceries', amount: 78.4, transactionDate: '2026-11-03' },
+  { id: 4, merchantName: 'Blue Bottle', category: 'dining', amount: 7.0, transactionDate: '2026-11-04' },
+];
+
+describe('ExpenseEmbeddingService', () => {
+  let mockEmbedder: {
+    embedText: ReturnType<typeof vi.fn>;
+    close: ReturnType<typeof vi.fn>;
+  };
+  let mockCacheService: {
+    getModelUrl: ReturnType<typeof vi.fn>;
+  };
+  let mockWindow: Partial<Window>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockEmbedder = {
+      embedText: vi.fn().mockImplementation((text: string) =>
+        Promise.resolve({
+          embeddings: [{ floatEmbedding: [text.length], headIndex: 0, headName: text }],
+        }),
+      ),
+      close: vi.fn(),
+    };
+
+    mockCacheService = {
+      getModelUrl: vi.fn().mockResolvedValue('blob:http://localhost/expense-embedder'),
+    };
+
+    mockWindow = {
+      navigator: { gpu: {} } as unknown as Navigator,
+      document: { baseURI: 'https://railsstudent.github.io/ng-on-device-expense-tracker/' } as Document,
+    };
+
+    vi.mocked(FilesetResolver.forRetrievalTasks).mockResolvedValue({} as never);
+    vi.mocked(UniversalEmbedder.createFromOptions).mockResolvedValue(mockEmbedder as never);
+    vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
+      if (expense.headName === 'Blue Bottle dining') {
+        return 0.92;
+      }
+      if (expense.headName === 'Starbucks dining') {
+        return 0.85;
+      }
+      return 0.1;
+    });
+  });
+
+  function createService(customWindow: unknown = mockWindow): ExpenseEmbeddingService {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        ExpenseEmbeddingService,
+        { provide: AiModelCacheService, useValue: mockCacheService },
+        { provide: WINDOW, useValue: customWindow },
+      ],
+    });
+    return TestBed.inject(ExpenseEmbeddingService);
+  }
+
+  describe('Retrieval & Ranking Seam', () => {
+    it('should initialize UniversalEmbedder, filter by threshold, and sort descending', async () => {
+      const service = createService();
+
+      const result = await service.findRelevantExpenses('coffee spending', SAMPLE_EXPENSES);
+
+      expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.EXPENSE_EMBEDDER);
+      expect(FilesetResolver.forRetrievalTasks).toHaveBeenCalledWith(
+        'https://railsstudent.github.io/ng-on-device-expense-tracker/wasm-retrieval',
+      );
+      expect(UniversalEmbedder.createFromOptions).toHaveBeenCalledWith(expect.anything(), {
+        baseOptions: {
+          modelAssetPath: 'blob:http://localhost/expense-embedder',
+          delegate: 'GPU',
+        },
+      });
+      expect(result.map((e) => e.id)).toEqual([4, 1, 2]);
+    });
+
+    it('should cap results at topK (15) keeping the highest-scoring matches', async () => {
+      const manyExpenses: Expense[] = Array.from({ length: 18 }, (_, index) => ({
+        id: index + 1,
+        merchantName: `Cafe ${index + 1}`,
+        category: 'dining',
+        amount: 5,
+        transactionDate: '2026-11-01',
+      }));
+      vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
+        const match = /Cafe (\d+)/.exec(expense.headName);
+        return match ? 0.5 + Number(match[1]) * 0.02 : 0;
+      });
+      const service = createService();
+
+      const result = await service.findRelevantExpenses('coffee', manyExpenses);
+
+      expect(result).toHaveLength(15);
+      expect(result[0]?.id).toBe(18);
+      expect(result[14]?.id).toBe(4);
+    });
+  });
+
+  describe('In-Memory Cache & Reset Seam', () => {
+    it('should cache expense embeddings by formatted text across duplicate rows, queries, and clearCache()', async () => {
+      const service = createService();
+
+      await service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
+      // 1 query + 3 unique expense texts ("Starbucks dining", "Whole Foods groceries", "Blue Bottle dining")
+      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(4);
+
+      await service.findRelevantExpenses('latte', SAMPLE_EXPENSES);
+      // Only the new query is embedded; all 3 unique expense texts hit cache
+      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(5);
+
+      service.clearCache();
+      await service.findRelevantExpenses('espresso', SAMPLE_EXPENSES);
+      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(9);
+    });
+  });
+
+  describe('Fallback & Input Guard Seam', () => {
+    it('should return [] without initializing when query is blank or expenses list is empty', async () => {
+      const service = createService();
+
+      await expect(service.findRelevantExpenses('   ', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses('coffee', [])).resolves.toEqual([]);
+      expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
+    });
+
+    it('should return [] when WebGPU is unavailable for .litertlm or model is uncached', async () => {
+      const noGpuService = createService({ navigator: {} });
+      await expect(noGpuService.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
+
+      mockCacheService.getModelUrl.mockResolvedValueOnce(null);
+      const uncachedService = createService();
+      await expect(uncachedService.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
+    });
+
+    it('should return [] gracefully when embedText throws', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mockEmbedder.embedText.mockRejectedValueOnce(new Error('WASM error'));
+      const service = createService();
+
+      await expect(service.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('Lifecycle & Deferred Cleanup Seam', () => {
+    it('should reuse one UniversalEmbedder across queries and close it on DestroyRef.onDestroy', async () => {
+      const service = createService();
+
+      await service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
+      await service.findRelevantExpenses('groceries', SAMPLE_EXPENSES);
+
+      expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(1);
+      expect(UniversalEmbedder.createFromOptions).toHaveBeenCalledTimes(1);
+      expect(mockEmbedder.close).not.toHaveBeenCalled();
+
+      TestBed.resetTestingModule();
+      await Promise.resolve();
+
+      expect(mockEmbedder.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('should defer closing UniversalEmbedder until an in-flight findRelevantExpenses finishes', async () => {
+      let resolveEmbed: ((value: unknown) => void) | undefined;
+      mockEmbedder.embedText.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveEmbed = resolve;
+          }),
+      );
+      const service = createService();
+
+      const searchPromise = service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
+      await vi.waitFor(() => {
+        expect(mockEmbedder.embedText).toHaveBeenCalledTimes(1);
+      });
+
+      TestBed.resetTestingModule();
+      await Promise.resolve();
+      expect(mockEmbedder.close).not.toHaveBeenCalled();
+
+      resolveEmbed?.({ embeddings: [{ floatEmbedding: [1], headIndex: 0, headName: 'coffee' }] });
+      const result = await searchPromise;
+      expect(result.map((e) => e.id)).toEqual([4, 1, 2]);
+      expect(mockEmbedder.close).toHaveBeenCalledTimes(1);
+    });
+  });
+});

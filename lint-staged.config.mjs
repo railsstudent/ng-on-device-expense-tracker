@@ -1,4 +1,4 @@
 export default {
-  '*.{ts,html}': ['cspell', 'eslint --fix', 'prettier --write'],
-  '*.{json,css,md}': ['cspell', 'prettier --write'],
+  '*.{ts,html}': ['cspell --no-must-find-files', 'eslint --fix', 'prettier --write'],
+  '*.{json,css,md}': ['cspell --no-must-find-files', 'prettier --write'],
 };

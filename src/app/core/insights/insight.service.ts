@@ -35,6 +35,23 @@ const INSIGHTS_PRIMING_PROMPT = (datasetCsv: string, precomputedSummaryJson: str
 const INSIGHTS_USER_PROMPT = (userQuery: string) =>
   `Query: "${userQuery}"\n\nGenerate insights matching this query in the exact JSON format specified in system instructions.`;
 
+function areExpenseListsEqual(a: Expense[] | null, b: Expense[]): boolean {
+  if (!a || a.length !== b.length) {
+    return false;
+  }
+
+  for (let i = 0; i < a.length; i = i + 1) {
+    const aId = a[i].id;
+    const bId = b[i].id;
+
+    if (!aId || !bId || aId !== bId) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 @Service()
 export class InsightService implements OnDestroy {
   readonly #getEngineService = injectAsync(
@@ -178,7 +195,7 @@ export class InsightService implements OnDestroy {
    */
   async *streamInsights(userQuery: string, expenses: Expense[]): AsyncGenerator<InsightsResponse> {
     const maxConversationTurns = 3;
-    const isContextDifferent = this.#lastPrimedExpenses !== expenses;
+    const isContextDifferent = !areExpenseListsEqual(this.#lastPrimedExpenses, expenses);
     const isContextExhausted = this.#turnsCount >= maxConversationTurns;
 
     if (!this.#conversation || isContextDifferent || isContextExhausted) {
