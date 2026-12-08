@@ -9,7 +9,7 @@ import type { Embedding, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
 import { firstValueFrom } from 'rxjs';
 
 const WASM_DIR = 'wasm-retrieval';
-const DEFAULT_THRESHOLD = 0.7;
+const DEFAULT_THRESHOLD = 0.75;
 const DEFAULT_TOP_K = 15;
 
 interface ExpenseScore {
