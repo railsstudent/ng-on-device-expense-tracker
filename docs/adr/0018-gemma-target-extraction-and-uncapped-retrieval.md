@@ -2,7 +2,7 @@
 
 **Status**: accepted
 
-We decided to extract the semantic target from a **Query** using an ephemeral Gemma 4 `Conversation` (`InsightService.extractSearchTarget`) before running `UniversalEmbedder` at `DEFAULT_THRESHOLD = 0.75`, and to remove the `DEFAULT_TOP_K = 15` cap in `ExpenseEmbeddingService`.
+We decided to extract the semantic target from a **Query** using an ephemeral Gemma 4 `Conversation` (`SearchTargetService.extractSearchTarget`) before running `UniversalEmbedder` at `DEFAULT_THRESHOLD = 0.75`, and to remove the `DEFAULT_TOP_K = 15` cap in `ExpenseEmbeddingService`.
 
 ## Context & Rationale
 
@@ -10,7 +10,8 @@ Embedding a compound analytical **Query** verbatim (e.g., `"Find Bus ride expens
 
 ## Decision
 
-1. **Two-Stage Target Extraction (`InsightService.extractSearchTarget`)**:
+1. **Two-Stage Target Extraction (`SearchTargetService.extractSearchTarget`)**:
+   - Isolate target extraction in a dedicated `SearchTargetService` (`src/app/core/insights/search-target.service.ts`) sharing `insight-response.utils.ts` with `InsightService`, keeping each service's prompts module-private.
    - Run a lightweight, single-turn ephemeral `Conversation` on `GemmaEngineService` to extract only the merchant/category/topic phrase (`{"target": "Bus ride"}`), or `{"target": null}` for broad aggregations with no specific spending target (e.g., `"What are my highest costs this month?"`).
    - Always delete the ephemeral `Conversation` in `finally` via `safeDeleteConversation`.
    - When `target === null`, `HistoryInsightsService.findRelevantExpenses` returns `[]` immediately—triggering **Fallback Context** without invoking `UniversalEmbedder`.

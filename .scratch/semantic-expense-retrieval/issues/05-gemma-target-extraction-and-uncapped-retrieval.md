@@ -1,15 +1,16 @@
 # 05: Gemma 4 Target Extraction & Uncapped Semantic Retrieval
 
-**What to build:** Prevent compound analytical **Queries** (e.g., `"Find Bus ride expenses and find the costs, high costs, low costs, and frequencies."`) from diluting `UniversalEmbedder` scores or truncating matches at 15, by extracting the semantic target via an ephemeral Gemma 4 call in `InsightService`, wiring it in `HistoryInsightsService`, and removing `DEFAULT_TOP_K` in `ExpenseEmbeddingService` while keeping `DEFAULT_THRESHOLD = 0.75`.
+**What to build:** Prevent compound analytical **Queries** (e.g., `"Find Bus ride expenses and find the costs, high costs, low costs, and frequencies."`) from diluting `UniversalEmbedder` scores or truncating matches at 15, by extracting the semantic target via an ephemeral Gemma 4 call in `SearchTargetService` (sharing `insight-response.utils.ts` with `InsightService`), wiring it in `HistoryInsightsService`, and removing `DEFAULT_TOP_K` in `ExpenseEmbeddingService` while keeping `DEFAULT_THRESHOLD = 0.75`.
 
 **Blocked by:** `.scratch/semantic-expense-retrieval/issues/03-history-insights-retrieval-wiring.md`.
 
-**Status:** in-progress
+**Status:** done
 
 ## Implementation Details for Engineers
 
-1. **Gemma 4 Target Extraction (`src/app/core/insights/insight.service.ts`):**
-   - Add `async extractSearchTarget(query: string): Promise<string | null>`:
+1. **Gemma 4 Target Extraction & Response Utils (`src/app/core/insights/search-target.service.ts`, `src/app/core/insights/insight-response.utils.ts`, `src/app/core/insights/insight.service.ts`):**
+   - Extract shared LiteRT-LM chunk/JSON-repair helpers (`extractChunkText`, `extractMessageText`, `parseSearchTargetResponse`, `processInsightsStream`) into `insight-response.utils.ts`.
+   - Create `SearchTargetService` with `async extractSearchTarget(query: string): Promise<string | null>` and a module-private `TARGET_EXTRACTION_PROMPT`:
      - Return `null` immediately when `query.trim()` is empty.
      - Lazily resolve `engineService` via `this.#getEngineService()` and `await engineService.getEngine()`.
      - Create an ephemeral `Conversation` via `engine.createConversation()` (never mutating `this.#conversation` or `this.#state`).
@@ -25,7 +26,7 @@
 2. **Wire Target Extraction into Facade (`src/app/features/history-insights/components/history-insights/services/history-insights.service.ts`):**
    - In `findRelevantExpenses(query: string, expenses: Expense[])`:
      - Trim `query`; if empty, return `[]`.
-     - Call `const target = await this.#insightService.extractSearchTarget(trimmedQuery);`.
+     - Lazy-resolve `SearchTargetService` via `injectAsync` and call `const target = await searchTargetService.extractSearchTarget(trimmedQuery);`.
      - If `target === null`, return `[]` immediately (triggers **Fallback Context** without calling `ExpenseEmbeddingService`).
      - Otherwise, await `this.#expenseEmbeddingServiceAsync()` and call `expenseEmbeddingService.findRelevantExpenses(target, expenses)`.
 
@@ -34,16 +35,16 @@
    - Remove `DEFAULT_TOP_K = 15` and `.slice(0, DEFAULT_TOP_K)` in `filterSortedRelevantExpenses` so all **Expenses** with `similarity >= DEFAULT_THRESHOLD` are returned in descending similarity order.
 
 4. **Unit Tests:**
-   - `src/app/core/insights/insight.service.spec.ts`: verify `extractSearchTarget` extracts a target string (e.g., `"Bus ride"`), returns `null` for broad queries (`{"target":null}`), falls back to `query.trim()` on malformed JSON or engine error, and always deletes the ephemeral conversation.
-   - `src/app/features/history-insights/components/history-insights/services/history-insights.service.spec.ts`: verify `findRelevantExpenses` passes the extracted target to `ExpenseEmbeddingService` and returns `[]` without loading/calling `ExpenseEmbeddingService` when `extractSearchTarget` returns `null`.
+   - `src/app/core/insights/search-target.service.spec.ts`: verify `extractSearchTarget` extracts a target string (e.g., `"Bus ride"`), returns `null` for broad queries (`{"target":null}`), falls back to `query.trim()` on malformed JSON or engine error, and always deletes the ephemeral conversation.
+   - `src/app/features/history-insights/components/history-insights/services/history-insights.service.spec.ts`: verify `findRelevantExpenses` passes the extracted target from `SearchTargetService` to `ExpenseEmbeddingService` and returns `[]` without loading/calling `ExpenseEmbeddingService` when `extractSearchTarget` returns `null`.
    - `src/app/core/embedding/expense-embedding.service.spec.ts`: update the former `topK (15)` test to verify all 18 matching items above `0.75` are returned without truncation.
 
 ## Acceptance Criteria
 
-- [ ] `InsightService.extractSearchTarget` extracts the semantic target via an ephemeral `Conversation`, returns `null` for broad queries, falls back to `query.trim()` on error, and always deletes the ephemeral `Conversation`.
-- [x] `InsightService` uses `DestroyRef.onDestroy` instead of `async ngOnDestroy()`.
+- [x] `SearchTargetService.extractSearchTarget` extracts the semantic target via an ephemeral `Conversation`, returns `null` for broad queries, falls back to `query.trim()` on error, and always deletes the ephemeral `Conversation`.
+- [x] `InsightService` uses `DestroyRef.onDestroy` instead of `async ngOnDestroy()`, and shares `insight-response.utils.ts` with `SearchTargetService`.
 - [x] `HistoryInsightsService.findRelevantExpenses` short-circuits to `[]` when `extractSearchTarget` returns `null` and otherwise passes the extracted target to `ExpenseEmbeddingService`.
 - [x] `ExpenseEmbeddingService` keeps `DEFAULT_THRESHOLD = 0.75` and returns all qualifying **Expenses** without a `DEFAULT_TOP_K` cap.
-- [ ] Unit tests in `insight.service.spec.ts`, `history-insights.service.spec.ts`, and `expense-embedding.service.spec.ts` pass.
+- [x] Unit tests in `search-target.service.spec.ts`, `insight.service.spec.ts`, `history-insights.service.spec.ts`, and `expense-embedding.service.spec.ts` pass.
 
 ## Comments

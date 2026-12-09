@@ -66,30 +66,14 @@ describe('InsightService', () => {
     expect(sentPrimingPrompt).toContain('2026-08-15|dining|Starbucks|4.50');
   });
 
-  it('should track turns and re-prime automatically after 5 turns with sliding 2-question memory', async () => {
-    const turnQueries = ['First query', 'Second query', 'Third query', 'Fourth query', 'Fifth query'];
-    for (const query of turnQueries) {
+  it('should prime a fresh conversation on every query', async () => {
+    for (const query of ['First query', 'Second query', 'Third query']) {
       for await (const chunk of service.streamInsights(query, dummyExpenses)) {
         expect(chunk).toBeDefined();
       }
-      expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
     }
-
-    // Reset spies to check re-prime behaviour on Turn 6 (which exceeds 5 active turns threshold)
-    mockEngine.createConversation.mockClear();
-    mockConversation.sendMessage.mockClear();
-
-    // Turn 6 (Trigger auto reset!)
-    for await (const chunk of service.streamInsights('Sixth query', dummyExpenses)) {
-      expect(chunk).toBeDefined();
-    }
-    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1); // Auto-recreated!
-    expect(mockConversation.sendMessage).toHaveBeenCalled();
-
-    const rePrimingPrompt = mockConversation.sendMessage.mock.calls[0][0];
-    expect(rePrimingPrompt).toContain('Fourth query');
-    expect(rePrimingPrompt).toContain('Fifth query');
-    expect(rePrimingPrompt).not.toContain('Third query'); // Shifted out of sliding window!
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(3);
+    expect(mockConversation.sendMessage).toHaveBeenCalledTimes(3);
   });
 
   it('should handle engine initialization failures and allow successful retries once resolved', async () => {
@@ -160,24 +144,6 @@ describe('InsightService', () => {
     expect(service.error()).toBeUndefined();
   });
 
-  it('should reuse active conversation when a new array has the same expense IDs', async () => {
-    for await (const chunk of service.streamInsights('Coffee spending', dummyExpenses)) {
-      expect(chunk).toBeDefined();
-    }
-    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
-
-    mockEngine.createConversation.mockClear();
-    mockConversation.sendMessage.mockClear();
-
-    const sameIdNewArray: Expense[] = dummyExpenses.map((expense) => ({ ...expense }));
-    for await (const chunk of service.streamInsights('Any follow-up on coffee?', sameIdNewArray)) {
-      expect(chunk).toBeDefined();
-    }
-
-    expect(mockEngine.createConversation).not.toHaveBeenCalled();
-    expect(mockConversation.sendMessage).not.toHaveBeenCalled();
-  });
-
   it('should re-prime with updated summary and CSV when expense subset changes or falls back to full ledger', async () => {
     const groceriesExpense: Expense = {
       id: 2,
@@ -216,43 +182,22 @@ describe('InsightService', () => {
     expect(fallbackPrompt).toContain('"totalSpending":82.9');
   });
 
-  describe('extractSearchTarget', () => {
-    it('should return null for blank queries without initializing the engine', async () => {
-      const target = await service.extractSearchTarget('   ');
+  it('should delete active conversation on releaseConversation and re-prime on next streamInsights', async () => {
+    for await (const chunk of service.streamInsights('Coffee spending', dummyExpenses)) {
+      expect(chunk).toBeDefined();
+    }
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
 
-      expect(target).toBeNull();
-      expect(mockGemmaEngineService.getEngine).not.toHaveBeenCalled();
-    });
+    await service.releaseConversation();
+    expect(mockConversation.delete).toHaveBeenCalledTimes(1);
 
-    it('should extract the semantic target via an ephemeral conversation and delete it without altering status', async () => {
-      mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"target": "Bus ride"}' });
+    mockEngine.createConversation.mockClear();
+    mockConversation.sendMessage.mockClear();
 
-      const target = await service.extractSearchTarget(
-        'Find Bus ride expenses and find the costs, high costs, low costs, and frequencies.',
-      );
-
-      expect(target).toBe('Bus ride');
-      expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
-      expect(mockConversation.delete).toHaveBeenCalledTimes(1);
-      expect(service.status()).toBe('idle');
-    });
-
-    it('should return null when Gemma 4 identifies a broad query with no specific target', async () => {
-      mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"target": null}' });
-
-      const target = await service.extractSearchTarget('What are my highest costs this month?');
-
-      expect(target).toBeNull();
-      expect(mockConversation.delete).toHaveBeenCalledTimes(1);
-    });
-
-    it('should fall back to the trimmed raw query and still delete the ephemeral conversation on malformed output', async () => {
-      mockConversation.sendMessage.mockResolvedValueOnce({ content: 'not valid json at all' });
-
-      const target = await service.extractSearchTarget('  Find Bus ride expenses  ');
-
-      expect(target).toBe('Find Bus ride expenses');
-      expect(mockConversation.delete).toHaveBeenCalledTimes(1);
-    });
+    for await (const chunk of service.streamInsights('Any follow-up?', dummyExpenses)) {
+      expect(chunk).toBeDefined();
+    }
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
+    expect(mockConversation.sendMessage).toHaveBeenCalledTimes(1);
   });
 });

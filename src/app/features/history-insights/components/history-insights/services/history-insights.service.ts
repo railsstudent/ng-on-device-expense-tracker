@@ -7,6 +7,9 @@ import { inject, injectAsync, Service } from '@angular/core';
 export class HistoryInsightsService {
   readonly #insightService = inject(InsightService);
   readonly #getDbService = injectAsync(() => import('@/core/db/database.service').then((m) => m.DatabaseService));
+  readonly #searchTargetServiceAsync = injectAsync(() =>
+    import('@/core/insights/search-target.service').then((m) => m.SearchTargetService),
+  );
   readonly #expenseEmbeddingServiceAsync = injectAsync(() =>
     import('@/core/embedding/expense-embedding.service').then((m) => m.ExpenseEmbeddingService),
   );
@@ -33,7 +36,12 @@ export class HistoryInsightsService {
 
   async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
     const trimmedQuery = query.trim();
-    const searchTarget = await this.#insightService.extractSearchTarget(trimmedQuery);
+    if (!trimmedQuery) {
+      return [];
+    }
+    await this.#insightService.releaseConversation();
+    const searchTargetService = await this.#searchTargetServiceAsync();
+    const searchTarget = await searchTargetService.extractSearchTarget(trimmedQuery);
     if (!searchTarget) {
       return [];
     }
