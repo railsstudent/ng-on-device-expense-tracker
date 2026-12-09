@@ -1,5 +1,5 @@
 import type { AiModelId } from '@/core/ai';
-import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate } from '@/core/ai/';
+import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate, resolveWasmPath } from '@/core/ai';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { WINDOW } from '@/core/tokens/window.const';
 import type { Expense } from '@/shared/interfaces/expense.interface';
@@ -138,9 +138,7 @@ export class ExpenseEmbeddingService {
     const modelAssetBuffer = new Uint8Array(arrayBuffer);
 
     const { FilesetResolver, UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
-    const baseUri = this.#window?.document?.baseURI;
-    const wasmPath = baseUri ? new URL(WASM_DIR, baseUri).href : WASM_DIR;
-    const wasmFileset = await FilesetResolver.forRetrievalTasks(wasmPath);
+    const wasmFileset = await FilesetResolver.forRetrievalTasks(resolveWasmPath(WASM_DIR, this.#window));
 
     return UniversalEmbedder.createFromOptions(wasmFileset, {
       baseOptions: {

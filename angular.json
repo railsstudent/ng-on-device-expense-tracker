@@ -33,6 +33,11 @@
                 "glob": "**/*",
                 "input": "node_modules/@mediapipe/tasks-retrieval/wasm",
                 "output": "/wasm-retrieval"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@litert-lm/core/wasm",
+                "output": "/wasm-litertlm"
               }
             ],
             "styles": ["src/styles.css"],

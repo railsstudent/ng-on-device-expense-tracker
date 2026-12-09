@@ -1,6 +1,7 @@
+import { WINDOW } from '@/core/tokens/window.const';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { Engine } from '@litert-lm/core';
+import { Engine, hasGlobalLiteRtLmPromise, loadLiteRtLm } from '@litert-lm/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiModelCacheService } from './ai-model-cache.service';
 import { AI_MODEL_IDS } from './ai-model.const';
@@ -19,10 +20,18 @@ describe('GemmaEngineService', () => {
     delete: vi.fn().mockResolvedValue(undefined),
   };
 
+  const mockWindow: Partial<Window> = {
+    document: { baseURI: 'https://railsstudent.github.io/ng-on-device-expense-tracker/' } as Document,
+  };
+
   beforeEach(() => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [GemmaEngineService, { provide: AiModelCacheService, useValue: mockCacheService }],
+      providers: [
+        GemmaEngineService,
+        { provide: AiModelCacheService, useValue: mockCacheService },
+        { provide: WINDOW, useValue: mockWindow },
+      ],
     });
 
     service = TestBed.inject(GemmaEngineService);
@@ -31,7 +40,9 @@ describe('GemmaEngineService', () => {
     mockCacheService.getModelUrl.mockReset();
     mockEngineInstance.delete.mockClear();
 
-    // Default mock implementation for Engine.create
+    // Default mock implementation for Engine.create and WASM loader
+    vi.mocked(hasGlobalLiteRtLmPromise).mockReturnValue(false);
+    vi.mocked(loadLiteRtLm).mockResolvedValue({} as never);
     vi.mocked(Engine.create).mockResolvedValue(mockEngineInstance as unknown as Engine);
   });
 
@@ -95,5 +106,48 @@ describe('GemmaEngineService', () => {
     // Trigger DestroyRef.onDestroy by resetting the TestBed injector
     TestBed.resetTestingModule();
     expect(mockEngineInstance.delete).toHaveBeenCalledTimes(2);
+  });
+
+  it('should load local LiteRT-LM WASM from baseURI before Engine.create when not yet loaded', async () => {
+    mockCacheService.getModelUrl.mockResolvedValue('blob:http://localhost/gemma4');
+    vi.mocked(hasGlobalLiteRtLmPromise).mockReturnValue(false);
+
+    await service.getEngine();
+
+    expect(loadLiteRtLm).toHaveBeenCalledTimes(1);
+    expect(loadLiteRtLm).toHaveBeenCalledWith(
+      'https://railsstudent.github.io/ng-on-device-expense-tracker/wasm-litertlm',
+    );
+    expect(vi.mocked(loadLiteRtLm).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(Engine.create).mock.invocationCallOrder[0],
+    );
+  });
+
+  it('should skip loadLiteRtLm when LiteRT-LM is already loading or loaded', async () => {
+    mockCacheService.getModelUrl.mockResolvedValue('blob:http://localhost/gemma4');
+    vi.mocked(hasGlobalLiteRtLmPromise).mockReturnValue(true);
+
+    const engine = await service.getEngine();
+
+    expect(engine).toBe(mockEngineInstance as unknown as Engine);
+    expect(loadLiteRtLm).not.toHaveBeenCalled();
+    expect(Engine.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('should fall back to relative wasm-litertlm path when WINDOW is null', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        GemmaEngineService,
+        { provide: AiModelCacheService, useValue: mockCacheService },
+        { provide: WINDOW, useValue: null },
+      ],
+    });
+    const serviceWithoutWindow = TestBed.inject(GemmaEngineService);
+    mockCacheService.getModelUrl.mockResolvedValue('blob:http://localhost/gemma4');
+
+    await serviceWithoutWindow.getEngine();
+
+    expect(loadLiteRtLm).toHaveBeenCalledWith('wasm-litertlm');
   });
 });

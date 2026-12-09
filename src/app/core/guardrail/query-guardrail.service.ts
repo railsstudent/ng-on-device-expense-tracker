@@ -1,5 +1,5 @@
 import type { AiModelId } from '@/core/ai';
-import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate } from '@/core/ai';
+import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate, resolveWasmPath } from '@/core/ai';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { WINDOW } from '@/core/tokens/window.const';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
@@ -154,9 +154,7 @@ export class QueryGuardrailService {
     }
 
     const { DecisionMaker, FilesetResolver } = await import('@mediapipe/tasks-decision');
-    const baseUri = this.#window?.document?.baseURI;
-    const wasmPath = baseUri ? new URL(WASM_DIR, baseUri).href : WASM_DIR;
-    const wasmFileset = await FilesetResolver.forDecisionTasks(wasmPath);
+    const wasmFileset = await FilesetResolver.forDecisionTasks(resolveWasmPath(WASM_DIR, this.#window));
 
     const decisionMaker = await DecisionMaker.createFromOptions(wasmFileset, {
       baseOptions: {

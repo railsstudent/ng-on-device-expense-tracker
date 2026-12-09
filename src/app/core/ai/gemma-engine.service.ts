@@ -1,16 +1,20 @@
 import { AI_MODEL_IDS } from '@/core/ai/ai-model.const';
-import { DestroyRef, Service, inject, injectAsync, onIdle } from '@angular/core';
-import { Engine } from '@litert-lm/core';
+import { WINDOW } from '@/core/tokens/window.const';
+import { DestroyRef, Service, inject, injectAsync } from '@angular/core';
+import type { Engine } from '@litert-lm/core';
+import { resolveWasmPath } from './wasm-path.util';
+
+const WASM_DIR = 'wasm-litertlm';
 
 @Service()
 export class GemmaEngineService {
-  readonly #getCacheService = injectAsync(
-    () => import('@/core/ai/ai-model-cache.service').then((m) => m.AiModelCacheService),
-    { prefetch: onIdle },
+  readonly #getCacheService = injectAsync(() =>
+    import('@/core/ai/ai-model-cache.service').then((m) => m.AiModelCacheService),
   );
   #engine: Engine | null = null;
   #initPromise: Promise<Engine> | null = null;
   #destroyRef = inject(DestroyRef);
+  #window = inject(WINDOW);
 
   constructor() {
     this.#destroyRef.onDestroy(() => this.deleteEngine());
@@ -22,6 +26,11 @@ export class GemmaEngineService {
       const localBlobUrl = await cacheService.getModelUrl(AI_MODEL_IDS.GEMMA_4);
       if (!localBlobUrl) {
         throw new Error('Gemma 4 local weights are not cached in the browser yet. Please download them first.');
+      }
+
+      const { Engine, loadLiteRtLm, hasGlobalLiteRtLmPromise } = await import('@litert-lm/core');
+      if (!hasGlobalLiteRtLmPromise()) {
+        await loadLiteRtLm(resolveWasmPath(WASM_DIR, this.#window));
       }
 
       const instance = await Engine.create({
