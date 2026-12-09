@@ -113,7 +113,7 @@ describe('ExpenseEmbeddingService', () => {
       expect(result.map((e) => e.id)).toEqual([4, 1, 2]);
     });
 
-    it('should cap results at topK (15) keeping the highest-scoring matches', async () => {
+    it('should return all matching expenses above threshold without a topK cap', async () => {
       const manyExpenses: Expense[] = Array.from({ length: 18 }, (_, index) => ({
         id: index + 1,
         merchantName: `Cafe ${index + 1}`,
@@ -123,15 +123,15 @@ describe('ExpenseEmbeddingService', () => {
       }));
       vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
         const match = /Cafe (\d+)/.exec(expense.headName);
-        return match ? 0.72 + Number(match[1]) * 0.01 : 0;
+        return match ? 0.75 + Number(match[1]) * 0.01 : 0;
       });
       const service = createService();
 
       const result = await service.findRelevantExpenses('coffee', manyExpenses);
 
-      expect(result).toHaveLength(15);
+      expect(result).toHaveLength(18);
       expect(result[0]?.id).toBe(18);
-      expect(result[14]?.id).toBe(4);
+      expect(result[17]?.id).toBe(1);
     });
   });
 

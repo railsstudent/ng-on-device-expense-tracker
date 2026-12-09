@@ -23,6 +23,7 @@ describe('HistoryInsightsService', () => {
   const mockInsightService = {
     status: vi.fn().mockReturnValue('ready'),
     error: vi.fn().mockReturnValue(null),
+    extractSearchTarget: vi.fn().mockResolvedValue('coffee'),
     streamInsights: vi.fn().mockImplementation(async function* () {
       await Promise.resolve();
       yield {
@@ -90,12 +91,44 @@ describe('HistoryInsightsService', () => {
         { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
         { id: 2, merchantName: 'Whole Foods', amount: 72.0, transactionDate: '2026-08-11', category: 'groceries' },
       ];
+      mockInsightService.extractSearchTarget.mockResolvedValueOnce('Bus ride');
       mockEmbeddingService.findRelevantExpenses.mockResolvedValueOnce([expenses[0]]);
 
-      const result = await service.findRelevantExpenses('coffee', expenses);
+      const result = await service.findRelevantExpenses(
+        'Find Bus ride expenses and find the costs, high costs, low costs, and frequencies.',
+        expenses,
+      );
 
-      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith('coffee', expenses);
+      expect(mockInsightService.extractSearchTarget).toHaveBeenCalledWith(
+        'Find Bus ride expenses and find the costs, high costs, low costs, and frequencies.',
+      );
+      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith('Bus ride', expenses);
       expect(result).toEqual([expenses[0]]);
+    });
+
+    it('should return [] without calling ExpenseEmbeddingService when extractSearchTarget returns null', async () => {
+      const expenses: Expense[] = [
+        { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
+      ];
+      mockInsightService.extractSearchTarget.mockResolvedValueOnce(null);
+
+      const result = await service.findRelevantExpenses('What are my highest costs this month?', expenses);
+
+      expect(mockInsightService.extractSearchTarget).toHaveBeenCalledWith('What are my highest costs this month?');
+      expect(mockEmbeddingService.findRelevantExpenses).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+
+    it('should return [] without calling InsightService or ExpenseEmbeddingService for blank queries', async () => {
+      const expenses: Expense[] = [
+        { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
+      ];
+
+      const result = await service.findRelevantExpenses('   ', expenses);
+
+      expect(mockInsightService.extractSearchTarget).not.toHaveBeenCalled();
+      expect(mockEmbeddingService.findRelevantExpenses).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
     });
   });
 });

@@ -191,6 +191,10 @@ export class InsightService implements OnDestroy {
     this.#turnsCount = 0;
   }
 
+  private extractSearchTarget(): string {
+    return '';
+  }
+
   /**
    * Core generator function to stream insights on-demand.
    * Lazily checks if context needs to be primed before executing streaming queries.

@@ -21,14 +21,14 @@ When the user submits a valid **Query** by clicking Ask Gemma, the app automatic
 ## Product & Behavior Decisions
 
 - **Trigger & Guardrail**: Semantic selection runs only when the user clicks Ask Gemma for a **Query** that passes the existing relevance check.
-- **Matching Criteria**: Matching is based on each **Expense**'s merchant name and category (excluding dates and amounts, which can hurt match quality on general questions). Results are filtered by a relevance threshold and capped at a maximum number of matches.
+- **Matching Criteria**: An ephemeral Gemma 4 call first extracts the core spending target (merchant, category, or topic) from the **Query** so analytical phrasing (_"costs, high costs, low costs, frequencies"_) does not dilute matching; broad queries with no specific target resolve directly to **Fallback Context**. Semantic matching then compares the extracted target against each **Expense**'s merchant name and category (excluding dates and amounts) at the `0.75` similarity threshold, returning all qualifying matches without a `topK` cap.
 - **Fresh AI Context**: Whenever the **Relevant Expense Subset** changes, the AI assistant's summary and context are refreshed from that subset so its numbers match the highlighted rows.
 - **Table Highlighting**: Matching rows are highlighted in place without re-sorting or pinning them to the top, and without showing raw match scores.
 - **Offline & Error Resilience**: The embedding model is cached on-device alongside the app's other AI models; if it is unavailable or fails, the app seamlessly uses **Fallback Context**.
 
 ## Verification Criteria
 
-- Asking a targeted **Query** (e.g., about coffee or dining) highlights only the matching **Expense** rows and sends only those rows to the AI assistant.
+- Asking a targeted or compound analytical **Query** (e.g., `"Find Bus ride expenses and find the costs, high costs, low costs, and frequencies."`) highlights **all** matching **Expense** rows above the threshold (including proper-noun variants and >15 matches) and sends only those rows to the AI assistant.
 - Navigating pages or sorting the table preserves the row highlights.
 - Asking a broad **Query** with no specific matches—or running when the embedding model is unavailable—sends the full **Loaded Ledger** and highlights zero rows.
 - Submitting a new **Query**, searching a new date range, or deleting a highlighted **Expense** updates or clears the highlights appropriately.
@@ -41,5 +41,5 @@ When the user submits a valid **Query** by clicking Ask Gemma, the app automatic
 
 ## Further Notes
 
-- Technical architecture and trade-offs are documented in [ADR 0017](../../docs/adr/0017-mediapipe-text-embedder-expense-retrieval.md).
+- Technical architecture and trade-offs are documented in [ADR 0017](../../docs/adr/0017-mediapipe-text-embedder-expense-retrieval.md) and [ADR 0018](../../docs/adr/0018-gemma-target-extraction-and-uncapped-retrieval.md).
 - Domain terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
