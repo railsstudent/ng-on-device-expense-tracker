@@ -43,6 +43,7 @@ export class ExpenseEmbeddingService {
       return [];
     }
     try {
+      const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
       const universalEmbedder = await this.getValidUniversalEmbedder(AI_MODEL_IDS.EXPENSE_EMBEDDER);
       if (!universalEmbedder) {
         return [];
@@ -51,7 +52,12 @@ export class ExpenseEmbeddingService {
       const queryEmbedding = (await universalEmbedder.embedText(query.trim())).embeddings[0];
       const relevantExpenses: ExpenseScore[] = [];
       for (const expense of expenses) {
-        const relevantExpense = await this.evaluateExpenseSimilarity(queryEmbedding, expense, universalEmbedder);
+        const relevantExpense = await this.evaluateExpenseSimilarity(
+          queryEmbedding,
+          expense,
+          universalEmbedder,
+          UniversalEmbedder.cosineSimilarity,
+        );
         if (relevantExpense) {
           relevantExpenses.push(relevantExpense);
         }
@@ -89,13 +95,13 @@ export class ExpenseEmbeddingService {
     queryEmbedding: Embedding,
     expense: Expense,
     universalEmbedder: UniversalEmbedder,
+    cosineSimilarity: (u: Embedding, v: Embedding) => number,
   ): Promise<{ expense: Expense; similarity: number } | undefined> {
-    const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
     const expenseText = this.formatExpenseForEmbedding(expense);
     const expenseEmbedding =
       this.#embeddingCache.get(expenseText) ?? (await universalEmbedder.embedText(expenseText)).embeddings[0];
     this.#embeddingCache.set(expenseText, expenseEmbedding);
-    const similarity = UniversalEmbedder.cosineSimilarity(queryEmbedding, expenseEmbedding);
+    const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
     return similarity >= DEFAULT_THRESHOLD ? { expense, similarity } : undefined;
   }
 
