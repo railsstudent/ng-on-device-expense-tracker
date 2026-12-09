@@ -32,9 +32,13 @@ export class HistoryInsightsService {
   }
 
   async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
-    const expenseEmbeddingService = await this.#expenseEmbeddingServiceAsync();
     const trimmedQuery = query.trim();
-    return expenseEmbeddingService.findRelevantExpenses(trimmedQuery, expenses);
+    const searchTarget = await this.#insightService.extractSearchTarget(trimmedQuery);
+    if (!searchTarget) {
+      return [];
+    }
+    const expenseEmbeddingService = await this.#expenseEmbeddingServiceAsync();
+    return expenseEmbeddingService.findRelevantExpenses(searchTarget, expenses);
   }
 
   /**

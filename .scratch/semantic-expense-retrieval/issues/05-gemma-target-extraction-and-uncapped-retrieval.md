@@ -20,7 +20,7 @@
      - On engine/conversation/parse errors, log a warning and return `query.trim()` so semantic matching still runs as a safe fallback.
      - Always clean up the ephemeral conversation in `finally` via `await this.safeDeleteConversation(tempConversation)`.
 
-   - Also replace `implements OnDestroy` / `async ngOnDestroy()` with `DestroyRef` (`readonly #destroyRef = inject(DestroyRef)` in the constructor calling `this.#destroyRef.onDestroy(...)`): capture `const conversation = this.#conversation`, call `this.resetSession()` and `this.#state.set({ status: 'idle' })` synchronously, and invoke `void this.safeDeleteConversation(conversation)`.
+   - Also replace `implements OnDestroy` / `async ngOnDestroy()` with `DestroyRef` (`readonly #destroyRef = inject(DestroyRef)` in the constructor calling `this.#destroyRef.onDestroy(...)`): capture `const conversation = this.#conversation`, call `this.resetSession()` and `this.#state.set({ status: 'idle' })` synchronously, and invoke `await this.safeDeleteConversation(conversation)`.
 
 2. **Wire Target Extraction into Facade (`src/app/features/history-insights/components/history-insights/services/history-insights.service.ts`):**
    - In `findRelevantExpenses(query: string, expenses: Expense[])`:
@@ -41,9 +41,9 @@
 ## Acceptance Criteria
 
 - [ ] `InsightService.extractSearchTarget` extracts the semantic target via an ephemeral `Conversation`, returns `null` for broad queries, falls back to `query.trim()` on error, and always deletes the ephemeral `Conversation`.
-- [ ] `InsightService` uses `DestroyRef.onDestroy` instead of `async ngOnDestroy()`.
-- [ ] `HistoryInsightsService.findRelevantExpenses` short-circuits to `[]` when `extractSearchTarget` returns `null` and otherwise passes the extracted target to `ExpenseEmbeddingService`.
-- [ ] `ExpenseEmbeddingService` keeps `DEFAULT_THRESHOLD = 0.75` and returns all qualifying **Expenses** without a `DEFAULT_TOP_K` cap.
+- [x] `InsightService` uses `DestroyRef.onDestroy` instead of `async ngOnDestroy()`.
+- [x] `HistoryInsightsService.findRelevantExpenses` short-circuits to `[]` when `extractSearchTarget` returns `null` and otherwise passes the extracted target to `ExpenseEmbeddingService`.
+- [x] `ExpenseEmbeddingService` keeps `DEFAULT_THRESHOLD = 0.75` and returns all qualifying **Expenses** without a `DEFAULT_TOP_K` cap.
 - [ ] Unit tests in `insight.service.spec.ts`, `history-insights.service.spec.ts`, and `expense-embedding.service.spec.ts` pass.
 
 ## Comments

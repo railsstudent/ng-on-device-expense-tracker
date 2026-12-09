@@ -2,8 +2,7 @@ import type { AiSessionState } from '@/core/insights/ai-session-state.interface'
 import { computeExpenseStatsJson } from '@/core/insights/insight-calculator.utils';
 import type { InsightsResponse } from '@/core/insights/insights-response.interface';
 import type { Expense } from '@/shared/interfaces/expense.interface';
-import type { OnDestroy } from '@angular/core';
-import { computed, injectAsync, onIdle, Service, signal } from '@angular/core';
+import { computed, DestroyRef, inject, injectAsync, onIdle, Service, signal } from '@angular/core';
 import type { Conversation } from '@litert-lm/core';
 import { jsonrepair } from 'jsonrepair';
 
@@ -55,7 +54,7 @@ function areExpenseListsEqual(a: Expense[] | null, b: Expense[]): boolean {
 const MAX_CONVERSATION_TURNS = 5;
 
 @Service()
-export class InsightService implements OnDestroy {
+export class InsightService {
   readonly #getEngineService = injectAsync(
     () => import('@/core/ai/gemma-engine.service').then((m) => m.GemmaEngineService),
     { prefetch: onIdle },
@@ -66,12 +65,23 @@ export class InsightService implements OnDestroy {
   #isPriming = false;
   #lastPrimedExpenses: Expense[] | null = null;
 
+  #destroyRef = inject(DestroyRef);
+
   // Sliding 2-Question Context State Properties
   #turnsCount = 0;
   #previousQueries: string[] = [];
 
   readonly status = computed(() => this.#state().status);
   readonly error = computed(() => this.#state().error);
+
+  constructor() {
+    this.#destroyRef.onDestroy(() => {
+      this.safeDeleteConversation(this.#conversation).finally(() => {
+        this.resetSession();
+        this.#state.set({ status: 'idle' });
+      });
+    });
+  }
 
   private async safeDeleteConversation(conversation: Conversation | null | undefined): Promise<void> {
     if (conversation) {
@@ -191,8 +201,8 @@ export class InsightService implements OnDestroy {
     this.#turnsCount = 0;
   }
 
-  private extractSearchTarget(): string {
-    return '';
+  extractSearchTarget(query: string): Promise<string | null> {
+    return Promise.resolve(null);
   }
 
   /**
@@ -234,11 +244,5 @@ export class InsightService implements OnDestroy {
       this.#state.set({ status: 'failed', error: msg });
       throw err;
     }
-  }
-
-  async ngOnDestroy(): Promise<void> {
-    await this.safeDeleteConversation(this.#conversation);
-    this.resetSession();
-    this.#state.set({ status: 'idle' });
   }
 }
