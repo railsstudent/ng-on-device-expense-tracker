@@ -40,7 +40,7 @@ describe('ModelDownloaderComponent', () => {
     mockCacheService = {
       models: signal<AiModelCacheItem[]>([
         { id: AI_MODEL_IDS.GEMMA_4, state: { status: 'not-downloaded', progress: 0 } },
-        { id: AI_MODEL_IDS.EMBEDDING_GEMMA_2, state: { status: 'not-downloaded', progress: 0 } },
+        { id: AI_MODEL_IDS.GUARDRAIL, state: { status: 'not-downloaded', progress: 0 } },
       ]),
       allCached: signal(false),
       isAnyDownloading: signal(false),
@@ -58,14 +58,14 @@ describe('ModelDownloaderComponent', () => {
     const progressBars = element.querySelectorAll('[role="progressbar"]');
     expect(progressBars).toHaveLength(2);
     expect(element.textContent).toContain(AI_MODEL_IDS.GEMMA_4);
-    expect(element.textContent).toContain(AI_MODEL_IDS.EMBEDDING_GEMMA_2);
+    expect(element.textContent).toContain(AI_MODEL_IDS.GUARDRAIL);
     expect(element.textContent).toContain('DOWNLOAD ALL MODELS');
   });
 
   it('should display Cached, percentage, Failed, and Ready status pills per model', () => {
     mockCacheService.models.set([
       { id: AI_MODEL_IDS.GEMMA_4, state: { status: 'cached', progress: 100 } },
-      { id: AI_MODEL_IDS.EMBEDDING_GEMMA_2, state: { status: 'error', progress: 0 } },
+      { id: AI_MODEL_IDS.GUARDRAIL, state: { status: 'error', progress: 0 } },
     ]);
     mockCacheService.hasAnyError.set(true);
     fixture.detectChanges();

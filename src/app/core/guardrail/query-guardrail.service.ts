@@ -75,7 +75,7 @@ export class QueryGuardrailService {
     }
   }
 
-  private async resolveEvaluation(query: string, id = AI_MODEL_IDS.EMBEDDING_GEMMA_2): Promise<QueryGuardrailResult> {
+  private async resolveEvaluation(query: string, id = AI_MODEL_IDS.GUARDRAIL): Promise<QueryGuardrailResult> {
     try {
       const decisionMaker = await this.getValidDecisionMaker(id);
       if (!decisionMaker) {

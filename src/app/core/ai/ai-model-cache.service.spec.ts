@@ -70,14 +70,14 @@ describe('AiModelCacheService', () => {
       loadFromURLSpy.mockResolvedValue('blob:gemma-4');
 
       const gemmaUrl = await service.getModelUrl(AI_MODEL_IDS.GEMMA_4);
-      const embeddingUrl = await service.getModelUrl(AI_MODEL_IDS.EMBEDDING_GEMMA_2);
+      const embeddingUrl = await service.getModelUrl(AI_MODEL_IDS.GUARDRAIL);
 
       expect(gemmaUrl).toBe('blob:gemma-4');
       expect(embeddingUrl).toBeNull();
       expect(service.allCached()).toBe(false);
       expect(service.models()).toEqual([
         { id: AI_MODEL_IDS.GEMMA_4, state: { status: 'cached', progress: 100 } },
-        { id: AI_MODEL_IDS.EMBEDDING_GEMMA_2, state: { status: 'not-downloaded', progress: 0 } },
+        { id: AI_MODEL_IDS.GUARDRAIL, state: { status: 'not-downloaded', progress: 0 } },
         { id: AI_MODEL_IDS.EXPENSE_EMBEDDER, state: { status: 'not-downloaded', progress: 0 } },
       ]);
     });
@@ -104,13 +104,11 @@ describe('AiModelCacheService', () => {
         return Promise.resolve(null as unknown as string);
       });
 
-      await expect(service.downloadAllModels()).rejects.toThrow(
-        'Failed to download and cache model "embedding-gemma-2".',
-      );
+      await expect(service.downloadAllModels()).rejects.toThrow('Failed to download and cache model "guardrail".');
 
       expect(service.models()).toEqual([
         { id: AI_MODEL_IDS.GEMMA_4, state: { status: 'cached', progress: 100 } },
-        { id: AI_MODEL_IDS.EMBEDDING_GEMMA_2, state: { status: 'error', progress: 0 } },
+        { id: AI_MODEL_IDS.GUARDRAIL, state: { status: 'error', progress: 0 } },
         { id: AI_MODEL_IDS.EXPENSE_EMBEDDER, state: { status: 'error', progress: 0 } },
       ]);
 
@@ -121,7 +119,7 @@ describe('AiModelCacheService', () => {
       await service.downloadAllModels();
 
       expect(loadFromURLSpy).toHaveBeenCalledTimes(1);
-      expect(loadFromURLSpy).toHaveBeenCalledWith(AI_MODEL_URLS[AI_MODEL_IDS.EMBEDDING_GEMMA_2], expect.any(Function));
+      expect(loadFromURLSpy).toHaveBeenCalledWith(AI_MODEL_URLS[AI_MODEL_IDS.GUARDRAIL], expect.any(Function));
       expect(service.allCached()).toBe(true);
       expect(service.hasAnyError()).toBe(false);
     });
@@ -134,7 +132,7 @@ describe('AiModelCacheService', () => {
       const service = createService();
       loadFromURLSpy.mockResolvedValue('blob:shared-embedding');
 
-      const firstUrl = await service.getModelUrl(AI_MODEL_IDS.EMBEDDING_GEMMA_2);
+      const firstUrl = await service.getModelUrl(AI_MODEL_IDS.GUARDRAIL);
       const secondUrl = await service.getModelUrl(AI_MODEL_IDS.EXPENSE_EMBEDDER);
 
       expect(firstUrl).toBe('blob:shared-embedding');
@@ -148,8 +146,8 @@ describe('AiModelCacheService', () => {
       const service = createService();
       loadFromURLSpy.mockResolvedValueOnce('').mockResolvedValueOnce('blob:recovered');
 
-      await expect(service.getModelUrl(AI_MODEL_IDS.EMBEDDING_GEMMA_2)).resolves.toBeNull();
-      await expect(service.getModelUrl(AI_MODEL_IDS.EMBEDDING_GEMMA_2)).resolves.toBe('blob:recovered');
+      await expect(service.getModelUrl(AI_MODEL_IDS.GUARDRAIL)).resolves.toBeNull();
+      await expect(service.getModelUrl(AI_MODEL_IDS.GUARDRAIL)).resolves.toBe('blob:recovered');
       expect(loadFromURLSpy).toHaveBeenCalledTimes(2);
     });
   });
@@ -172,10 +170,10 @@ describe('AiModelCacheService', () => {
       const downloadPromise = service.downloadAllModels();
       await vi.waitFor(() => expect(service.isAnyDownloading()).toBe(true));
 
-      const sharedUrl = AI_MODEL_URLS[AI_MODEL_IDS.EMBEDDING_GEMMA_2];
+      const sharedUrl = AI_MODEL_URLS[AI_MODEL_IDS.GUARDRAIL];
       progressCallbacks.get(sharedUrl)?.('Downloading 42.5%');
 
-      const embeddingState = service.models().find((m) => m.id === AI_MODEL_IDS.EMBEDDING_GEMMA_2)?.state;
+      const embeddingState = service.models().find((m) => m.id === AI_MODEL_IDS.GUARDRAIL)?.state;
       const expenseEmbedderState = service.models().find((m) => m.id === AI_MODEL_IDS.EXPENSE_EMBEDDER)?.state;
 
       expect(embeddingState).toEqual({ status: 'downloading', progress: 42 });

@@ -100,7 +100,7 @@ describe('QueryGuardrailService', () => {
     const result = await service.evaluateQuery('how much did I spend on dining?');
 
     expect(result).toEqual({ verdict: 'relevant', source: 'decision-maker' });
-    expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.EMBEDDING_GEMMA_2);
+    expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.GUARDRAIL);
     expect(FilesetResolver.forDecisionTasks).toHaveBeenCalledWith(
       'https://railsstudent.github.io/ng-on-device-expense-tracker/wasm',
     );
