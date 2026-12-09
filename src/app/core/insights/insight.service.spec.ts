@@ -65,40 +65,30 @@ describe('InsightService', () => {
     expect(sentPrimingPrompt).toContain('2026-08-15|dining|Starbucks|4.50');
   });
 
-  it('should track turns and re-prime automatically after 3 turns with sliding 2-question memory', async () => {
-    // Turn 1
-    for await (const chunk of service.streamInsights('First query', dummyExpenses)) {
-      expect(chunk).toBeDefined();
+  it('should track turns and re-prime automatically after 5 turns with sliding 2-question memory', async () => {
+    const turnQueries = ['First query', 'Second query', 'Third query', 'Fourth query', 'Fifth query'];
+    for (const query of turnQueries) {
+      for await (const chunk of service.streamInsights(query, dummyExpenses)) {
+        expect(chunk).toBeDefined();
+      }
+      expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
     }
-    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
 
-    // Turn 2
-    for await (const chunk of service.streamInsights('Second query', dummyExpenses)) {
-      expect(chunk).toBeDefined();
-    }
-    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
-
-    // Turn 3
-    for await (const chunk of service.streamInsights('Third query', dummyExpenses)) {
-      expect(chunk).toBeDefined();
-    }
-    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
-
-    // Reset spies to check re-prime behaviour on Turn 4 (which exceeds 3 active turns threshold)
+    // Reset spies to check re-prime behaviour on Turn 6 (which exceeds 5 active turns threshold)
     mockEngine.createConversation.mockClear();
     mockConversation.sendMessage.mockClear();
 
-    // Turn 4 (Trigger auto reset!)
-    for await (const chunk of service.streamInsights('Fourth query', dummyExpenses)) {
+    // Turn 6 (Trigger auto reset!)
+    for await (const chunk of service.streamInsights('Sixth query', dummyExpenses)) {
       expect(chunk).toBeDefined();
     }
     expect(mockEngine.createConversation).toHaveBeenCalledTimes(1); // Auto-recreated!
     expect(mockConversation.sendMessage).toHaveBeenCalled();
 
     const rePrimingPrompt = mockConversation.sendMessage.mock.calls[0][0];
-    expect(rePrimingPrompt).toContain('Second query');
-    expect(rePrimingPrompt).toContain('Third query');
-    expect(rePrimingPrompt).not.toContain('First query'); // Shifted out of sliding window!
+    expect(rePrimingPrompt).toContain('Fourth query');
+    expect(rePrimingPrompt).toContain('Fifth query');
+    expect(rePrimingPrompt).not.toContain('Third query'); // Shifted out of sliding window!
   });
 
   it('should handle engine initialization failures and allow successful retries once resolved', async () => {

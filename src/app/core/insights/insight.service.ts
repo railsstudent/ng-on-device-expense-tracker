@@ -1,7 +1,7 @@
-import { computeExpenseStatsJson } from '@/core/insights/insight-calculator.utils';
 import type { AiSessionState } from '@/core/insights/ai-session-state.interface';
-import type { Expense } from '@/shared/interfaces/expense.interface';
+import { computeExpenseStatsJson } from '@/core/insights/insight-calculator.utils';
 import type { InsightsResponse } from '@/core/insights/insights-response.interface';
+import type { Expense } from '@/shared/interfaces/expense.interface';
 import type { OnDestroy } from '@angular/core';
 import { computed, injectAsync, onIdle, Service, signal } from '@angular/core';
 import type { Conversation } from '@litert-lm/core';
@@ -40,17 +40,19 @@ function areExpenseListsEqual(a: Expense[] | null, b: Expense[]): boolean {
     return false;
   }
 
-  for (let i = 0; i < a.length; i = i + 1) {
-    const aId = a[i].id;
-    const bId = b[i].id;
-
-    if (!aId || !bId || aId !== bId) {
-      return false;
-    }
+  const aIds = a.map((e) => e.id);
+  const bIds = b.map((e) => e.id);
+  if (aIds.some((id) => !id) || bIds.some((id) => !id)) {
+    return false;
   }
 
-  return true;
+  const sortedAIds = [...aIds].sort((x, y) => Number(x) - Number(y));
+  const sortedBIds = [...bIds].sort((x, y) => Number(x) - Number(y));
+
+  return sortedAIds.every((id, i) => id === sortedBIds[i]);
 }
+
+const MAX_CONVERSATION_TURNS = 5;
 
 @Service()
 export class InsightService implements OnDestroy {
@@ -194,9 +196,8 @@ export class InsightService implements OnDestroy {
    * Lazily checks if context needs to be primed before executing streaming queries.
    */
   async *streamInsights(userQuery: string, expenses: Expense[]): AsyncGenerator<InsightsResponse> {
-    const maxConversationTurns = 3;
     const isContextDifferent = !areExpenseListsEqual(this.#lastPrimedExpenses, expenses);
-    const isContextExhausted = this.#turnsCount >= maxConversationTurns;
+    const isContextExhausted = this.#turnsCount >= MAX_CONVERSATION_TURNS;
 
     if (!this.#conversation || isContextDifferent || isContextExhausted) {
       console.log(`Resetting/Priming AI Context. Different: ${isContextDifferent}, Exhausted: ${isContextExhausted}`);
