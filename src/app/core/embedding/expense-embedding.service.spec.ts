@@ -123,7 +123,7 @@ describe('ExpenseEmbeddingService', () => {
       }));
       vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
         const match = /Cafe (\d+)/.exec(expense.headName);
-        return match ? 0.7 + Number(match[1]) * 0.01 : 0;
+        return match ? 0.72 + Number(match[1]) * 0.01 : 0;
       });
       const service = createService();
 

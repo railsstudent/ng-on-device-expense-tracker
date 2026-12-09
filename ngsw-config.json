@@ -10,6 +10,21 @@
       }
     },
     {
+      "name": "wasm",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/wasm/decision_wasm_internal.js",
+          "/wasm/decision_wasm_internal.wasm",
+          "/wasm-retrieval/retrieval_wasm_internal.js",
+          "/wasm-retrieval/retrieval_wasm_internal.wasm",
+          "/wasm-litertlm/litertlm_wasm_internal.js",
+          "/wasm-litertlm/litertlm_wasm_internal.wasm"
+        ]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
