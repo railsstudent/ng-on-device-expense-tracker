@@ -3,13 +3,16 @@ import { injectAsync, Service } from '@angular/core';
 import type { Conversation } from '@litert-lm/core';
 
 const TARGET_EXTRACTION_PROMPT = (userQuery: string) =>
-  `Extract the core spending target (merchant, item, or category) from this expense query.
-Output ONLY raw JSON (no markdown or filler): {"target":"<phrase>"} or {"target":null} if the query is a broad aggregation with no specific target (e.g. "What are my highest costs this month?").
+  `Extract ONLY the core spending target (merchant, item, or category) from this expense query.
+Exclude generic words (expenses, costs, spending, transactions, frequencies, totals, high, low) and time ranges (today, this month, last week).
+Output ONLY raw JSON (no markdown or filler): {"target":"<phrase>"} or {"target":null} if the query asks about overall spending, totals, or comparisons with no specific merchant, item, or category.
 
 Examples:
 - "Find Bus ride expenses and find the costs, high costs, low costs, and frequencies." -> {"target":"Bus ride"}
-- "How much did I spend on coffee?" -> {"target":"coffee"}
+- "Show all airport expenses and calculate the total." -> {"target":"airport"}
+- "How much did I spend on coffee last week?" -> {"target":"coffee"}
 - "What was my highest expense?" -> {"target":null}
+- "Summarize my monthly spending." -> {"target":null}
 
 Query: "${userQuery}"`;
 

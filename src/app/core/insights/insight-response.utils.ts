@@ -9,7 +9,7 @@ function isStreamChunk(chunk: unknown): chunk is { content: unknown } {
 /**
  * Extracts plain text from a LiteRT-LM string or multi-part content payload.
  */
-export function extractChunkText(content: unknown): string {
+function extractChunkText(content: unknown): string {
   if (typeof content === 'string') {
     return content;
   }
@@ -32,7 +32,7 @@ export function extractChunkText(content: unknown): string {
 /**
  * Extracts the raw text string from a single-turn LiteRT-LM sendMessage response.
  */
-export function extractMessageText(response: unknown): string {
+function extractMessageText(response: unknown): string {
   if (typeof response === 'string') {
     return response;
   }
@@ -60,9 +60,25 @@ export function parseSearchTargetResponse(response: unknown, fallbackQuery: stri
   }
   if (typeof parsed.target === 'string') {
     const target = parsed.target.trim();
-    return target.length > 0 ? target : null;
+    return target.length === 0 || target.toLowerCase() === 'null' ? null : target;
   }
   return parsed.target === null ? null : fallbackQuery;
+}
+
+function tryParseInsights(buffer: string, fallback: InsightsResponse): InsightsResponse {
+  const candidate = extractJsonCandidate(buffer);
+  if (!candidate.startsWith('{')) {
+    return fallback;
+  }
+  try {
+    const parsed = JSON.parse(jsonrepair(candidate));
+    if (parsed && Array.isArray(parsed.insights) && parsed.insights.length > 0) {
+      return parsed as InsightsResponse;
+    }
+  } catch {
+    // Keep yielding last valid parsed state upon json exception
+  }
+  return fallback;
 }
 
 /**
@@ -75,18 +91,7 @@ export async function* processInsightsStream(stream: AsyncIterable<unknown>): As
   for await (const chunk of stream) {
     if (isStreamChunk(chunk)) {
       buffer = buffer + extractChunkText(chunk.content);
-      const candidate = extractJsonCandidate(buffer);
-      if (candidate.startsWith('{')) {
-        try {
-          const repairedJson = jsonrepair(candidate);
-          const parsed = JSON.parse(repairedJson);
-          if (parsed && Array.isArray(parsed.insights)) {
-            lastValidResponse = parsed as InsightsResponse;
-          }
-        } catch {
-          // Keep yielding last valid parsed state upon json exception
-        }
-      }
+      lastValidResponse = tryParseInsights(buffer, lastValidResponse);
       yield lastValidResponse;
     }
   }

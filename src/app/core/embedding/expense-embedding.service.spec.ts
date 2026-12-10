@@ -68,10 +68,10 @@ describe('ExpenseEmbeddingService', () => {
     vi.mocked(FilesetResolver.forRetrievalTasks).mockResolvedValue({} as never);
     vi.mocked(UniversalEmbedder.createFromOptions).mockResolvedValue(mockEmbedder as never);
     vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
-      if (expense.headName === 'Blue Bottle dining') {
+      if (expense.headName === 'Blue Bottle') {
         return 0.92;
       }
-      if (expense.headName === 'Starbucks dining') {
+      if (expense.headName === 'Starbucks') {
         return 0.85;
       }
       return 0.1;
@@ -92,7 +92,7 @@ describe('ExpenseEmbeddingService', () => {
   }
 
   describe('Retrieval & Ranking Seam', () => {
-    it('should initialize UniversalEmbedder, filter by threshold, and sort descending', async () => {
+    it('should initialize UniversalEmbedder and filter by threshold', async () => {
       const service = createService();
 
       const result = await service.findRelevantExpenses('coffee spending', SAMPLE_EXPENSES);
@@ -110,7 +110,7 @@ describe('ExpenseEmbeddingService', () => {
           delegate: 'GPU',
         },
       });
-      expect(result.map((e) => e.id)).toEqual([4, 1, 2]);
+      expect(result.map((e) => e.id)).toEqual([1, 2, 4]);
     });
 
     it('should return all matching expenses above threshold without a topK cap', async () => {
@@ -123,15 +123,76 @@ describe('ExpenseEmbeddingService', () => {
       }));
       vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
         const match = /Cafe (\d+)/.exec(expense.headName);
-        return match ? 0.75 + Number(match[1]) * 0.01 : 0;
+        return match ? 0.78 + Number(match[1]) * 0.01 : 0;
       });
       const service = createService();
 
       const result = await service.findRelevantExpenses('coffee', manyExpenses);
 
       expect(result).toHaveLength(18);
-      expect(result[0]?.id).toBe(18);
-      expect(result[17]?.id).toBe(1);
+      expect(result[0]?.id).toBe(1);
+      expect(result[17]?.id).toBe(18);
+    });
+
+    it('should match 4+ word merchantName when a 3-word sliding window meets the threshold', async () => {
+      const longExpenses: Expense[] = [
+        {
+          id: 10,
+          merchantName: 'Central Airport Bus ride',
+          category: 'travel',
+          amount: 4.5,
+          transactionDate: '2026-11-05',
+        },
+        {
+          id: 11,
+          merchantName: 'City Center Hotel Shuttle',
+          category: 'travel',
+          amount: 30,
+          transactionDate: '2026-11-06',
+        },
+      ];
+      vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) => {
+        if (expense.headName === 'Airport Bus ride') {
+          return 0.88;
+        }
+        return 0.1;
+      });
+      const service = createService();
+
+      const result = await service.findRelevantExpenses('Bus ride', longExpenses);
+
+      expect(result.map((e) => e.id)).toEqual([10]);
+      expect(mockEmbedder.embedText).toHaveBeenCalledWith('Central Airport Bus');
+      expect(mockEmbedder.embedText).toHaveBeenCalledWith('Airport Bus ride');
+    });
+
+    it('should skip empty expenseText and stop evaluating remaining windows once an expense matches', async () => {
+      const expenses: Expense[] = [
+        {
+          id: 20,
+          merchantName: '   ',
+          category: '  ' as Expense['category'],
+          amount: 1,
+          transactionDate: '2026-11-05',
+        },
+        {
+          id: 21,
+          merchantName: 'Bus ride to Central Airport',
+          category: 'travel',
+          amount: 12,
+          transactionDate: '2026-11-06',
+        },
+      ];
+      vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((_query, expense) =>
+        expense.headName === 'Bus ride to' ? 0.9 : 0.1,
+      );
+      const service = createService();
+
+      const result = await service.findRelevantExpenses('Bus ride', expenses);
+
+      expect(result.map((e) => e.id)).toEqual([21]);
+      expect(mockEmbedder.embedText).not.toHaveBeenCalledWith('');
+      expect(mockEmbedder.embedText).not.toHaveBeenCalledWith('ride to Central');
     });
   });
 
@@ -222,7 +283,7 @@ describe('ExpenseEmbeddingService', () => {
 
       resolveEmbed?.({ embeddings: [{ floatEmbedding: [1], headIndex: 0, headName: 'coffee' }] });
       const result = await searchPromise;
-      expect(result.map((e) => e.id)).toEqual([4, 1, 2]);
+      expect(result.map((e) => e.id)).toEqual([1, 2, 4]);
       expect(mockEmbedder.close).toHaveBeenCalledTimes(1);
     });
   });

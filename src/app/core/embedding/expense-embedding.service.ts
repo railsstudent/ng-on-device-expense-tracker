@@ -9,11 +9,22 @@ import type { Embedding, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
 import { firstValueFrom } from 'rxjs';
 
 const WASM_DIR = 'wasm-retrieval';
-const DEFAULT_THRESHOLD = 0.75;
+const DEFAULT_THRESHOLD = 0.78;
 
-interface ExpenseScore {
-  expense: Expense;
-  similarity: number;
+function buildTextWindows(text: string): string[] {
+  const windowSize = 3;
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return [];
+  }
+  if (words.length <= windowSize) {
+    return [words.join(' ')];
+  }
+  const windows: string[] = [];
+  for (let i = 0; i <= words.length - windowSize; i = i + 1) {
+    windows.push(words.slice(i, i + windowSize).join(' '));
+  }
+  return windows;
 }
 
 @Service()
@@ -33,12 +44,9 @@ export class ExpenseEmbeddingService {
     this.#destroyRef.onDestroy(() => this.closeActiveEmbedder());
   }
 
-  private formatExpenseForEmbedding(expense: Expense): string {
-    return `${expense.merchantName} ${expense.category}`;
-  }
-
   async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
-    if (query.trim() === '' || expenses.length === 0) {
+    const trimmedQuery = query.trim();
+    if (trimmedQuery === '' || expenses.length === 0) {
       return [];
     }
     try {
@@ -48,14 +56,14 @@ export class ExpenseEmbeddingService {
         return [];
       }
       this.#activeEmbeddings = this.#activeEmbeddings + 1;
-      const queryEmbedding = (await universalEmbedder.embedText(query.trim())).embeddings[0];
-      const relevantExpenses = await this.evaluateExpenses(
+      console.log('query', trimmedQuery);
+      const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
+      return await this.evaluateExpenses(
         expenses,
         queryEmbedding,
         universalEmbedder,
         UniversalEmbedder.cosineSimilarity,
       );
-      return this.filterSortedRelevantExpenses(relevantExpenses);
     } catch (error) {
       console.error('Error finding relevant expenses:', error);
       return [];
@@ -73,33 +81,23 @@ export class ExpenseEmbeddingService {
     queryEmbedding: Embedding,
     universalEmbedder: UniversalEmbedder,
     cosineSimilarity: (u: Embedding, v: Embedding) => number,
-  ) {
-    const relevantExpenses: ExpenseScore[] = [];
+  ): Promise<Expense[]> {
+    const relevantExpenses: Expense[] = [];
     for (const expense of expenses) {
-      const expenseText = this.formatExpenseForEmbedding(expense);
-      const expenseEmbedding =
-        this.#embeddingCache.get(expenseText) ?? (await universalEmbedder.embedText(expenseText)).embeddings[0];
-      this.#embeddingCache.set(expenseText, expenseEmbedding);
-      const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
-      const relevantExpense = similarity >= DEFAULT_THRESHOLD ? { expense, similarity } : undefined;
-      if (relevantExpense) {
-        relevantExpenses.push(relevantExpense);
+      const windows = buildTextWindows(expense.merchantName);
+      for (const windowText of windows) {
+        const expenseEmbedding =
+          this.#embeddingCache.get(windowText) ?? (await universalEmbedder.embedText(windowText)).embeddings[0];
+        this.#embeddingCache.set(windowText, expenseEmbedding);
+        const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
+        if (similarity >= DEFAULT_THRESHOLD) {
+          console.log('cosine similarity', windowText, similarity);
+          relevantExpenses.push(expense);
+          break;
+        }
       }
     }
     return relevantExpenses;
-  }
-
-  private filterSortedRelevantExpenses(relevantExpenses: ExpenseScore[]) {
-    return [...relevantExpenses]
-      .sort((a, b) => {
-        if (a.similarity > b.similarity) {
-          return -1;
-        } else if (a.similarity < b.similarity) {
-          return 1;
-        }
-        return 0;
-      })
-      .map((item) => item.expense);
   }
 
   private async getValidUniversalEmbedder(id: AiModelId): Promise<UniversalEmbedder | null> {
