@@ -56,7 +56,6 @@ export class ExpenseEmbeddingService {
         return [];
       }
       this.#activeEmbeddings = this.#activeEmbeddings + 1;
-      console.log('query', trimmedQuery);
       const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
       return await this.evaluateExpenses(
         expenses,
