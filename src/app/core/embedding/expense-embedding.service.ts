@@ -89,8 +89,9 @@ export class ExpenseEmbeddingService {
           this.#embeddingCache.get(windowText) ?? (await universalEmbedder.embedText(windowText)).embeddings[0];
         this.#embeddingCache.set(windowText, expenseEmbedding);
         const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
+        console.log('cosine similarity', windowText, similarity);
         if (similarity >= DEFAULT_THRESHOLD) {
-          console.log('cosine similarity', windowText, similarity);
+          // console.log('cosine similarity', windowText, similarity);
           relevantExpenses.push(expense);
           break;
         }

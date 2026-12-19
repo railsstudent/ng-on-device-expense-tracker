@@ -42,7 +42,9 @@ export class SearchTargetService {
       }
 
       const response = await tempConversation.sendMessage(TARGET_EXTRACTION_PROMPT(trimmed));
-      return parseSearchTargetResponse(response, trimmed);
+      const searchTarget = parseSearchTargetResponse(response, trimmed);
+      console.log('search target', query, searchTarget);
+      return searchTarget;
     } catch (err) {
       console.warn('Error extracting search target, falling back to raw query:', err);
       return trimmed;
