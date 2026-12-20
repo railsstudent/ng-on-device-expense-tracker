@@ -4,7 +4,6 @@ import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
 import { WINDOW } from '@/core/tokens/window.const';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { ChoiceQuestion, DecisionMaker } from '@mediapipe/tasks-decision';
-import { TOXIC_WORDS } from './ai-safety.const';
 import { isQuerySafeAndRelevant } from './ai-safety.utils';
 import type { QueryGuardrailResult } from './query-guardrail-result.interface';
 import type { QueryGuardrailVerdict } from './query-guardrail-verdict.type';
@@ -108,12 +107,8 @@ export class QueryGuardrailService {
   }
 
   private evaluateWithFallback(query: string): QueryGuardrailResult {
-    const normalized = query.toLowerCase().trim();
-    if (TOXIC_WORDS.some((word) => normalized.includes(word))) {
-      return { verdict: 'toxic', source: 'fallback' };
-    }
     return {
-      verdict: isQuerySafeAndRelevant(query) ? 'relevant' : 'off_topic',
+      verdict: isQuerySafeAndRelevant(query),
       source: 'fallback',
     };
   }
