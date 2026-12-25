@@ -20,8 +20,31 @@
      - Malformed JSON / unexpected shape → return `[fallbackQuery]`.
 
 3. **`SearchTargetService` (`src/app/core/insights/search-target.service.ts`):**
-   - Update `TARGET_EXTRACTION_PROMPT` to instruct Gemma 4 to output `{"targets":["<phrase1>","<phrase2>"]}` or `{"targets":null}` with few-shot examples covering both single-target (`"How much did I spend on coffee last week?" -> {"targets":["coffee"]}`), multi-target (`"How much did I spend on coffee and bus last month?" -> {"targets":["coffee","bus"]}`), and broad queries (`"Summarize my monthly spending." -> {"targets":null}`).
-   - Update `extractSearchTarget(query: string): Promise<string[] | null>` (returning `null` for blank/broad queries, `[trimmed]` on error/unavailable engine).
+   - Replace `TARGET_EXTRACTION_PROMPT` with the following prompt (preserves single-target & `null` examples while adding the anti-split rule and multi-target examples):
+     ```ts
+     const TARGET_EXTRACTION_PROMPT = (userQuery: string) =>
+       `Extract ONLY the core spending target(s) (merchant, item, or category) from this expense query.
+     ```
+
+Exclude generic words (expenses, costs, spending, transactions, frequencies, totals, high, low) and time ranges (today, this month, last week).
+Keep a single merchant, item, or compound noun phrase intact as ONE item. Only output multiple items when the query explicitly names separate, distinct targets joined by "and", "or", or ",".
+Output ONLY raw JSON (no markdown or filler): {"targets":["<phrase>"]} or {"targets":null} if the query asks about overall spending, totals, or comparisons with no specific merchant, item, or category.
+
+Examples:
+
+- "Find Bus ride expenses and find the costs, high costs, low costs, and frequencies." -> {"targets":["Bus ride"]}
+- "Show all airport expenses and calculate the total." -> {"targets":["airport"]}
+- "How much did I spend on coffee last week?" -> {"targets":["coffee"]}
+- "Starbucks coffee this month" -> {"targets":["Starbucks coffee"]}
+- "How much did I spend on coffee and bus last month?" -> {"targets":["coffee","bus"]}
+- "Compare groceries or dining this week" -> {"targets":["groceries","dining"]}
+- "What was my highest expense?" -> {"targets":null}
+- "Summarize my monthly spending." -> {"targets":null}
+
+Query: "${userQuery}"`;
+```
+
+- Update `extractSearchTarget(query: string): Promise<string[] | null>` (returning `null` for blank/broad queries, `[trimmed]` on error/unavailable engine).
 
 4. **`ExpenseEmbeddingService` (`src/app/core/embedding/expense-embedding.service.ts`):**
    - Update `findRelevantExpenses(targets: string | string[], expenses: Expense[]): Promise<Expense[]>`:

@@ -196,24 +196,6 @@ describe('ExpenseEmbeddingService', () => {
     });
   });
 
-  describe('In-Memory Cache & Reset Seam', () => {
-    it('should cache expense embeddings by formatted text across duplicate rows, queries, and clearCache()', async () => {
-      const service = createService();
-
-      await service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
-      // 1 query + 3 unique expense texts ("Starbucks dining", "Whole Foods groceries", "Blue Bottle dining")
-      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(4);
-
-      await service.findRelevantExpenses('latte', SAMPLE_EXPENSES);
-      // Only the new query is embedded; all 3 unique expense texts hit cache
-      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(5);
-
-      service.clearCache();
-      await service.findRelevantExpenses('espresso', SAMPLE_EXPENSES);
-      expect(mockEmbedder.embedText).toHaveBeenCalledTimes(9);
-    });
-  });
-
   describe('Fallback & Input Guard Seam', () => {
     it('should return [] without initializing when query is blank or expenses list is empty', async () => {
       const service = createService();

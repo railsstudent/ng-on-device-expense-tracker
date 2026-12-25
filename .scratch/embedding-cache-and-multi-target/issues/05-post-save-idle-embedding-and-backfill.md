@@ -25,7 +25,7 @@
      - First check `db.findEmbeddingByHash(modelId, modelVersion, textHash)`. If found, copy `{ vector, scale, dim }` into a new `ExpenseEmbeddingRecord` for `expense.id` without calling the worker/embedder.
      - Otherwise, embed via `embedText(windowText)` (Web Worker or main-thread fallback), quantize with `quantizeVector(...)`, and build the `ExpenseEmbeddingRecord`.
    - Persist new records via `db.saveExpenseEmbeddings(records)`.
-   - Once persisted (and only when at least one new record was saved), trigger a non-intrusive toast via the app's existing `ToastService` (check `src/app/shared/` for the exact `ToastService` signature) notifying the user that the **Expense** is indexed for semantic search.
+   - Once persisted (and only when at least one new record was saved), inject `ToastService` (`@/shared/ui/components/toast/toast.service`) and call `this.#toastService.show(..., 'success')` (e.g., `'Expense indexed for semantic search.'`) — `ToastContainerComponent` is already mounted globally in `app.component.html`.
 
 4. **Query-Time Read & Existing-Record Backfill (`ExpenseEmbeddingService.findRelevantExpenses`):**
    - Remove the temporary in-memory `#embeddingCache` `Map`.
