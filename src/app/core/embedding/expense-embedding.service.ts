@@ -91,7 +91,6 @@ export class ExpenseEmbeddingService {
         const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
         console.log('cosine similarity', windowText, similarity);
         if (similarity >= DEFAULT_THRESHOLD) {
-          // console.log('cosine similarity', windowText, similarity);
           relevantExpenses.push(expense);
           break;
         }
@@ -174,9 +173,5 @@ export class ExpenseEmbeddingService {
   private resetUniversalEmbedderState(): void {
     this.#universalEmbedderPromise = null;
     this.#cachedModelPath = null;
-  }
-
-  clearCache() {
-    this.#embeddingCache.clear();
   }
 }
