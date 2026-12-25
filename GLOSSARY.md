@@ -23,3 +23,7 @@ _Avoid_: Filtered rows, matched items, retrieval results
 **Fallback Context**:
 Using the entire **Loaded Ledger** with zero highlighted rows when no **Expense** meets the similarity criteria or when semantic selection is unavailable.
 _Avoid_: Default list, unfiltered mode
+
+**Search Target**:
+A specific merchant, item, or category phrase extracted from a **Query** (singular or multiple) and used to select the **Relevant Expense Subset**.
+_Avoid_: Keyword, search term, filter string

@@ -1,4 +1,5 @@
 COEP
+Dequantize
 Embedder
 Fileset
 Glassmorphic
@@ -27,6 +28,8 @@ ational
 ative
 ator
 biliti
+dequantize
+dequantized
 dexie
 embedder
 embeddinggemma
@@ -48,6 +51,7 @@ iveness
 iviti
 ization
 izer
+jank
 jsonrepair
 litert
 litertlm
