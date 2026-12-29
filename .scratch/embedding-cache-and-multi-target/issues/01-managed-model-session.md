@@ -23,7 +23,7 @@
      | `constructor() { this.#destroyRef.onDestroy(...) }`                                                              | `constructor(createSessionCallback: CreateSessionFn<T>) { this.#createSession = createSessionCallback; this.#destroyRef.onDestroy(() => this.closeActiveSession()); }` |
      | `private async getValidDecisionMaker(id)` / `private async getValidUniversalEmbedder(id)`                        | `private async getValidSession(id)`                                                                                                                                    |
      | `private async closeActiveDecisionMaker(): Promise<void>` / `private async closeActiveEmbedder(): Promise<void>` | `private async closeActiveSession(): Promise<void>`                                                                                                                    |
-     | `private resetDecisionMakerState(): void` / `private resetUniversalEmbedderState(: void`                         | `private resetSessionState(): void`                                                                                                                                    |
+     | `private resetDecisionMakerState(): void` / `private resetUniversalEmbedderState(: void`                         | `private async resetSessionState(): Promise<void>`                                                                                                                     |
 
    - Define `type CreateSessionFn<T> = (id: AiModelId) => Promise<T | null>;` and `export class ManagedModelSession<T extends { close(): void }>`:
      - Private `#` fields (do **not** use `readonly` on `#` fields):
@@ -37,8 +37,7 @@
        - Assign `this.#createSession = createSessionCallback;`
        - Register `this.#destroyRef.onDestroy(() => this.closeActiveSession());`
      - Expose `async withSession<R>(modelId: AiModelId, fn: (session: T) => Promise<R>, fallback: R): Promise<R>`:
-       - Increment `#activeCount` _before_ awaiting `this.getValidSession(modelId)` so an in-flight `this.closeActiveSession()` triggered during async initialization sets `#pendingClose = true` instead of closing prematurely.
-       - If `this.getValidSession(modelId)` returns `null`, return `fallback`.
+       - Await `this.getValidSession(modelId)` first; if `null`, return `fallback`. Then increment `#activeCount` _after_ getting a valid session (matching the existing services 1-for-1) before calling `await fn(session)`.
        - In `finally`, decrement `#activeCount` (`Math.max(0, #activeCount - 1)`); if `#activeCount === 0 && #pendingClose`, reset `#pendingClose = false` and `await this.closeActiveSession()`.
      - Private methods (use `private` keyword, **no `#` prefix on methods**):
        - `private async getValidSession(id: AiModelId): Promise<T | null>`: checks `#cachedModelPath !== AI_MODEL_URLS[id]` (calling `await this.closeActiveSession()` if changed), lazily invokes `this.#createSession(id)`, and calls `this.resetSessionState()` on `null` or error.
