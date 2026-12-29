@@ -4,7 +4,7 @@
 
 **Blocked by:** None.
 
-**Status:** in-progress
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -48,8 +48,8 @@
 
 ## Acceptance Criteria
 
-- [ ] `ManagedModelSession<T>` exists in `src/app/core/ai/managed-model-session.ts` and is not re-exported from `src/app/core/ai/index.ts`.
-- [ ] Private fields use `#` (without `readonly`), and private methods use the `private` keyword (without `#`).
-- [ ] All 5 tests in `src/app/core/ai/managed-model-session.spec.ts` pass and lint clean.
+- [x] `ManagedModelSession<T>` exists in `src/app/core/ai/managed-model-session.ts` and is not re-exported from `src/app/core/ai/index.ts`.
+- [x] Private fields use `#` (without `readonly`), and private methods use the `private` keyword (without `#`).
+- [x] All 5 tests in `src/app/core/ai/managed-model-session.spec.ts` pass and lint clean.
 
 ## Comments
