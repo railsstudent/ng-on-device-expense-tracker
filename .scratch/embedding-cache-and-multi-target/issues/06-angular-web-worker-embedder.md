@@ -1,8 +1,8 @@
-# 04: Angular Module Web Worker Embedder with Main-Thread Fallback
+# 06: Angular Module Web Worker Embedder with Main-Thread Fallback
 
 **What to build:** Offload `UniversalEmbedder` initialization and `embedText` calls into a long-lived Angular module Web Worker (`embed.worker.ts`) using `{ id, text }` messaging, falling back to the main-thread `ManagedModelSession<UniversalEmbedder>` for the remainder of the session if worker startup or WASM compilation fails.
 
-**Blocked by:** `01-managed-model-session-cleanup.md`, `02-multi-target-union-retrieval.md`.
+**Blocked by:** `03-refactor-expense-embedding-session.md`, `04-multi-target-union-retrieval.md`.
 
 **Status:** todo
 

@@ -1,8 +1,8 @@
-# 05: Post-Save Background Embedding, Toast Notification, and Existing-Record Backfill
+# 07: Post-Save Background Embedding, Toast Notification, and Existing-Record Backfill
 
 **What to build:** Schedule background embedding in the Web Worker after an **Expense** is inserted or updated (`requestIdleCallback` with `200ms` timeout fallback, never blocking the save path), persist quantized `Int8Array` vectors to IndexedDB (`embeddings` table), notify the user via a toast when ready, and backfill uncached existing **Expenses** during `findRelevantExpenses` without blocking on pending save jobs.
 
-**Blocked by:** `03-embedding-database-schema.md`, `04-angular-web-worker-embedder.md`.
+**Blocked by:** `05-embedding-database-schema.md`, `06-angular-web-worker-embedder.md`.
 
 **Status:** todo
 

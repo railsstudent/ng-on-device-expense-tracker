@@ -1,8 +1,8 @@
-# 02: Multi-Target Search Extraction and Union Retrieval
+# 04: Multi-Target Search Extraction and Union Retrieval
 
 **What to build:** Update `SearchTargetService` and `parseSearchTargetResponse` to extract multiple **Search Targets** (`{"targets": [...]}`) from compound **Queries** (e.g., `"coffee and bus last month"`), and update `ExpenseEmbeddingService.findRelevantExpenses` to accept `string | string[]` and return the union of matching **Expense** records.
 
-**Blocked by:** `01-managed-model-session-cleanup.md`.
+**Blocked by:** `03-refactor-expense-embedding-session.md`.
 
 **Status:** todo
 

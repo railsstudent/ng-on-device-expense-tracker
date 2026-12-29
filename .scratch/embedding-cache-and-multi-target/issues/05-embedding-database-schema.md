@@ -1,8 +1,8 @@
-# 03: Embedding Database Schema, Quantization, and `DatabaseService` Repository
+# 05: Embedding Database Schema, Quantization, and `DatabaseService` Repository
 
 **What to build:** Add the separate `embeddings` IndexedDB table in `AppDatabase` (`version(3)`) with a 1-to-many `expenseId` foreign key, `AI_MODEL_VERSIONS`, SHA-256 window hashing, `Int8Array` quantization helpers, and atomic `DatabaseService` read/write/cleanup methods.
 
-**Blocked by:** None (can be developed independently of `01` and `02`, though sequenced after `02`).
+**Blocked by:** None (can be developed independently, sequenced after `04`).
 
 **Status:** todo
 
