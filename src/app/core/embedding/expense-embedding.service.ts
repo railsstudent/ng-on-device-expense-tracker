@@ -1,10 +1,11 @@
 import type { AiModelId } from '@/core/ai';
 import { AI_MODEL_IDS, AI_MODEL_URLS, resolveDelegate, resolveWasmPath } from '@/core/ai';
 import { AiModelCacheService } from '@/core/ai/ai-model-cache.service';
+import { ManagedModelSession } from '@/core/ai/managed-model-session';
 import { WINDOW } from '@/core/tokens/window.const';
 import type { Expense } from '@/shared/interfaces/expense.interface';
 import { HttpClient } from '@angular/common/http';
-import { DestroyRef, inject, Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import type { Embedding, UniversalEmbedder } from '@mediapipe/tasks-retrieval';
 import { firstValueFrom } from 'rxjs';
 
@@ -30,98 +31,11 @@ function buildTextWindows(text: string): string[] {
 @Service()
 export class ExpenseEmbeddingService {
   #window = inject(WINDOW);
-  #destroyRef = inject(DestroyRef);
   #cacheService = inject(AiModelCacheService);
   #httpService = inject(HttpClient);
 
-  #universalEmbedderPromise: Promise<UniversalEmbedder | null> | null = null;
-  #cachedModelPath: string | null = null;
-  #activeEmbeddings = 0;
-  #pendingClose = false;
   #embeddingCache = new Map<string, Embedding>();
-
-  constructor() {
-    this.#destroyRef.onDestroy(() => this.closeActiveEmbedder());
-  }
-
-  async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
-    const trimmedQuery = query.trim();
-    if (trimmedQuery === '' || expenses.length === 0) {
-      return [];
-    }
-    try {
-      const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
-      const universalEmbedder = await this.getValidUniversalEmbedder(AI_MODEL_IDS.EXPENSE_EMBEDDER);
-      if (!universalEmbedder) {
-        return [];
-      }
-      this.#activeEmbeddings = this.#activeEmbeddings + 1;
-      const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
-      return await this.evaluateExpenses(
-        expenses,
-        queryEmbedding,
-        universalEmbedder,
-        UniversalEmbedder.cosineSimilarity,
-      );
-    } catch (error) {
-      console.error('Error finding relevant expenses:', error);
-      return [];
-    } finally {
-      this.#activeEmbeddings = Math.max(0, this.#activeEmbeddings - 1);
-      if (this.#activeEmbeddings === 0 && this.#pendingClose) {
-        this.#pendingClose = false;
-        await this.closeActiveEmbedder();
-      }
-    }
-  }
-
-  private async evaluateExpenses(
-    expenses: Expense[],
-    queryEmbedding: Embedding,
-    universalEmbedder: UniversalEmbedder,
-    cosineSimilarity: (u: Embedding, v: Embedding) => number,
-  ): Promise<Expense[]> {
-    const relevantExpenses: Expense[] = [];
-    for (const expense of expenses) {
-      const windows = buildTextWindows(expense.merchantName);
-      for (const windowText of windows) {
-        const expenseEmbedding =
-          this.#embeddingCache.get(windowText) ?? (await universalEmbedder.embedText(windowText)).embeddings[0];
-        this.#embeddingCache.set(windowText, expenseEmbedding);
-        const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
-        console.log('cosine similarity', windowText, similarity);
-        if (similarity >= DEFAULT_THRESHOLD) {
-          relevantExpenses.push(expense);
-          break;
-        }
-      }
-    }
-    return relevantExpenses;
-  }
-
-  private async getValidUniversalEmbedder(id: AiModelId): Promise<UniversalEmbedder | null> {
-    const modelUrl = AI_MODEL_URLS[id];
-    if (this.#universalEmbedderPromise && this.#cachedModelPath !== modelUrl) {
-      await this.closeActiveEmbedder();
-    }
-
-    if (!this.#universalEmbedderPromise) {
-      this.#cachedModelPath = modelUrl;
-      this.#universalEmbedderPromise = this.initializeUniversalEmbedder(id)
-        .then((universalEmbedder) => {
-          if (!universalEmbedder) {
-            this.resetUniversalEmbedderState();
-          }
-          return universalEmbedder;
-        })
-        .catch((error) => {
-          this.resetUniversalEmbedderState();
-          throw error;
-        });
-    }
-
-    return this.#universalEmbedderPromise;
-  }
+  #session = new ManagedModelSession((id) => this.initializeUniversalEmbedder(id));
 
   private async initializeUniversalEmbedder(id: AiModelId): Promise<UniversalEmbedder | null> {
     const delegate = resolveDelegate(AI_MODEL_URLS[id], this.#window);
@@ -148,30 +62,46 @@ export class ExpenseEmbeddingService {
     });
   }
 
-  private async closeActiveEmbedder(): Promise<void> {
-    if (this.#activeEmbeddings > 0) {
-      this.#pendingClose = true;
-      return;
+  async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
+    const trimmedQuery = query.trim();
+    if (trimmedQuery === '' || expenses.length === 0) {
+      return [];
     }
-
-    if (!this.#universalEmbedderPromise) {
-      return;
-    }
-
     try {
-      const universalEmbedder = await this.#universalEmbedderPromise;
-      if (universalEmbedder) {
-        universalEmbedder.close();
-      }
-    } catch {
-      // Ignore initialization or WASM teardown errors during cleanup
-    } finally {
-      this.resetUniversalEmbedderState();
+      const embeddingCalculator = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
+        const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
+        const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
+        return this.evaluateExpenses(expenses, queryEmbedding, universalEmbedder, UniversalEmbedder.cosineSimilarity);
+      };
+
+      return await this.#session.withSession(AI_MODEL_IDS.EXPENSE_EMBEDDER, embeddingCalculator, []);
+    } catch (error) {
+      console.error('Error finding relevant expenses:', error);
+      return [];
     }
   }
 
-  private resetUniversalEmbedderState(): void {
-    this.#universalEmbedderPromise = null;
-    this.#cachedModelPath = null;
+  private async evaluateExpenses(
+    expenses: Expense[],
+    queryEmbedding: Embedding,
+    universalEmbedder: UniversalEmbedder,
+    cosineSimilarity: (u: Embedding, v: Embedding) => number,
+  ): Promise<Expense[]> {
+    const relevantExpenses: Expense[] = [];
+    for (const expense of expenses) {
+      const windows = buildTextWindows(expense.merchantName);
+      for (const windowText of windows) {
+        const expenseEmbedding =
+          this.#embeddingCache.get(windowText) ?? (await universalEmbedder.embedText(windowText)).embeddings[0];
+        this.#embeddingCache.set(windowText, expenseEmbedding);
+        const similarity = cosineSimilarity(queryEmbedding, expenseEmbedding);
+        console.log('cosine similarity', windowText, similarity);
+        if (similarity >= DEFAULT_THRESHOLD) {
+          relevantExpenses.push(expense);
+          break;
+        }
+      }
+    }
+    return relevantExpenses;
   }
 }

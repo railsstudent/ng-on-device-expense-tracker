@@ -4,7 +4,7 @@
 
 **Blocked by:** `01-managed-model-session.md`.
 
-**Status:** todo
+**Status:** in-progress
 
 ## Implementation Details for Engineers
 
