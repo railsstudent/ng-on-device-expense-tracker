@@ -4,7 +4,7 @@
 
 **Blocked by:** `01-managed-model-session.md`.
 
-**Status:** todo
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -20,8 +20,8 @@
 
 ## Acceptance Criteria
 
-- [ ] `QueryGuardrailService` delegates session lifecycle to `#session = new ManagedModelSession<DecisionMaker>(...)`.
-- [ ] No duplicated `#decisionMakerPromise` / `#activeEvaluations` / `#pendingClose` / `closeActiveDecisionMaker` boilerplate remains.
-- [ ] `src/app/core/guardrail/query-guardrail.service.spec.ts` passes and lints clean.
+- [x] `QueryGuardrailService` delegates session lifecycle to `#session = new ManagedModelSession<DecisionMaker>(...)`.
+- [x] No duplicated `#decisionMakerPromise` / `#activeEvaluations` / `#pendingClose` / `closeActiveDecisionMaker` boilerplate remains.
+- [x] `src/app/core/guardrail/query-guardrail.service.spec.ts` passes and lints clean.
 
 ## Comments

@@ -5,6 +5,5 @@
   "rules": {
     "cycles": "error"
   },
-  "ignoreBinaries": ["ng"],
-  "ignore": ["src/app/core/ai/managed-model-session.ts"]
+  "ignoreBinaries": ["ng"]
 }
