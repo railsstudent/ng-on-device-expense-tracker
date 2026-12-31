@@ -35,7 +35,7 @@ export class ExpenseEmbeddingService {
   #httpService = inject(HttpClient);
 
   #embeddingCache = new Map<string, Embedding>();
-  #session = new ManagedModelSession((id) => this.initializeUniversalEmbedder(id));
+  #session = new ManagedModelSession<UniversalEmbedder>((id) => this.initializeUniversalEmbedder(id));
 
   private async initializeUniversalEmbedder(id: AiModelId): Promise<UniversalEmbedder | null> {
     const delegate = resolveDelegate(AI_MODEL_URLS[id], this.#window);
@@ -68,13 +68,13 @@ export class ExpenseEmbeddingService {
       return [];
     }
     try {
-      const embeddingCalculator = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
+      const findWithEmbedder = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
         const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
         const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
         return this.evaluateExpenses(expenses, queryEmbedding, universalEmbedder, UniversalEmbedder.cosineSimilarity);
       };
 
-      return await this.#session.withSession(AI_MODEL_IDS.EXPENSE_EMBEDDER, embeddingCalculator, []);
+      return await this.#session.withSession(AI_MODEL_IDS.EXPENSE_EMBEDDER, findWithEmbedder, []);
     } catch (error) {
       console.error('Error finding relevant expenses:', error);
       return [];

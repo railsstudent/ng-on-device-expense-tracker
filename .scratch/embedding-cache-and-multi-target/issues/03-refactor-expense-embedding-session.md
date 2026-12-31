@@ -4,7 +4,7 @@
 
 **Blocked by:** `01-managed-model-session.md`.
 
-**Status:** in-progress
+**Status:** done
 
 ## Implementation Details for Engineers
 
@@ -20,8 +20,8 @@
 
 ## Acceptance Criteria
 
-- [ ] `ExpenseEmbeddingService` delegates session lifecycle to `#session = new ManagedModelSession<UniversalEmbedder>(...)`.
-- [ ] No duplicated `#universalEmbedderPromise` / `#activeEmbeddings` / `#pendingClose` / `closeActiveEmbedder` boilerplate remains.
-- [ ] `src/app/core/embedding/expense-embedding.service.spec.ts` passes and lints clean.
+- [x] `ExpenseEmbeddingService` delegates session lifecycle to `#session = new ManagedModelSession<UniversalEmbedder>(...)`.
+- [x] No duplicated `#universalEmbedderPromise` / `#activeEmbeddings` / `#pendingClose` / `closeActiveEmbedder` boilerplate remains.
+- [x] `src/app/core/embedding/expense-embedding.service.spec.ts` passes and lints clean.
 
 ## Comments
