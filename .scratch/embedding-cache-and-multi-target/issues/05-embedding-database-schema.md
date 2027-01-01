@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can be developed independently, sequenced after `04`).
 
-**Status:** todo
+**Status:** in-progress
 
 ## Implementation Details for Engineers
 
@@ -32,6 +32,9 @@
      ```
 
 4. **Pure Helpers (`src/app/core/embedding/embedding-cache.utils.ts`):**
+
+   > **Why manual `Int8` quantization instead of `Embedding.quantizedEmbedding`?**
+   > Although `@mediapipe/tasks-retrieval`'s shared `Embedding` interface declares a `quantizedEmbedding?: Uint8Array` field (inherited from MediaPipe's 2022 Tasks API), `UniversalEmbedderOptions` exposes **no `quantize` option**. Its underlying WASM method (`universalEmbedder_embedText`) always returns a `Float32Array`, so `embedText()` only populates `embedding.floatEmbedding`. Compressing that `floatEmbedding` into `{ vector: Int8Array, scale, dim }` gives us ~4× smaller IndexedDB storage while keeping a `scale` factor to reconstruct the float vector cleanly for cosine similarity.
    - `hashWindowText(text: string): Promise<string>`:
      - Compute **SHA-256** using `crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))` and return lowercase 64-char hex string.
    - `quantizeVector(floatVector: Float32Array | number[]): { vector: Int8Array; scale: number; dim: number }`:
@@ -39,6 +42,54 @@
      - Otherwise `scale = maxAbs / 127` and `vector[i] = Math.round(v[i] / scale)` clamped to `[-127, 127]`.
    - `dequantizeVector(vector: Int8Array, scale: number): Float32Array`:
      - Reconstruct `out[i] = vector[i] * scale`.
+
+   ```ts
+   export interface QuantizedVector {
+     vector: Int8Array;
+     scale: number;
+     dim: number;
+   }
+
+   export async function hashWindowText(text: string): Promise<string> {
+     const encoded = new TextEncoder().encode(text);
+     const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
+     const hashBytes = new Uint8Array(hashBuffer);
+     return Array.from(hashBytes, (b) => b.toString(16).padStart(2, '0')).join('');
+   }
+
+   export function quantizeVector(floatVector: Float32Array | number[]): QuantizedVector {
+     const dim = floatVector.length;
+     const vector = new Int8Array(dim);
+
+     let maxAbs = 0;
+     for (let i = 0; i < dim; i++) {
+       const abs = Math.abs(floatVector[i]);
+       if (abs > maxAbs) {
+         maxAbs = abs;
+       }
+     }
+
+     if (maxAbs === 0) {
+       return { vector, scale: 1, dim };
+     }
+
+     const scale = maxAbs / 127;
+     for (let i = 0; i < dim; i++) {
+       const quantized = Math.round(floatVector[i] / scale);
+       vector[i] = Math.max(-127, Math.min(127, quantized));
+     }
+
+     return { vector, scale, dim };
+   }
+
+   export function dequantizeVector(vector: Int8Array, scale: number): Float32Array {
+     const out = new Float32Array(vector.length);
+     for (let i = 0; i < vector.length; i++) {
+       out[i] = vector[i] * scale;
+     }
+     return out;
+   }
+   ```
 
 5. **Dexie Schema (`src/app/core/db/app-database.ts`):**
    - Declare `public embeddings!: Table<ExpenseEmbeddingRecord, number>;`
