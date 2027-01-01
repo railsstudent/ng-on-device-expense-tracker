@@ -95,7 +95,7 @@ describe('ExpenseEmbeddingService', () => {
     it('should initialize UniversalEmbedder and filter by threshold', async () => {
       const service = createService();
 
-      const result = await service.findRelevantExpenses('coffee spending', SAMPLE_EXPENSES);
+      const result = await service.findRelevantExpenses(['coffee spending'], SAMPLE_EXPENSES);
 
       expect(mockCacheService.getModelUrl).toHaveBeenCalledWith(AI_MODEL_IDS.EXPENSE_EMBEDDER);
       expect(mockHttpClient.get).toHaveBeenCalledWith('blob:http://localhost/expense-embedder', {
@@ -127,7 +127,7 @@ describe('ExpenseEmbeddingService', () => {
       });
       const service = createService();
 
-      const result = await service.findRelevantExpenses('coffee', manyExpenses);
+      const result = await service.findRelevantExpenses(['coffee'], manyExpenses);
 
       expect(result).toHaveLength(18);
       expect(result[0]?.id).toBe(1);
@@ -159,7 +159,7 @@ describe('ExpenseEmbeddingService', () => {
       });
       const service = createService();
 
-      const result = await service.findRelevantExpenses('Bus ride', longExpenses);
+      const result = await service.findRelevantExpenses(['Bus ride'], longExpenses);
 
       expect(result.map((e) => e.id)).toEqual([10]);
       expect(mockEmbedder.embedText).toHaveBeenCalledWith('Central Airport Bus');
@@ -188,31 +188,76 @@ describe('ExpenseEmbeddingService', () => {
       );
       const service = createService();
 
-      const result = await service.findRelevantExpenses('Bus ride', expenses);
+      const result = await service.findRelevantExpenses(['Bus ride'], expenses);
 
       expect(result.map((e) => e.id)).toEqual([21]);
       expect(mockEmbedder.embedText).not.toHaveBeenCalledWith('');
       expect(mockEmbedder.embedText).not.toHaveBeenCalledWith('ride to Central');
     });
+
+    it('should return the deduplicated union of expenses matching any target in an array', async () => {
+      const expenses: Expense[] = [
+        { id: 1, merchantName: 'Starbucks', category: 'dining', amount: 6, transactionDate: '2026-11-01' },
+        { id: 2, merchantName: 'Metro Bus', category: 'travel', amount: 2.5, transactionDate: '2026-11-02' },
+        { id: 3, merchantName: 'Airport Coffee Bus', category: 'travel', amount: 8, transactionDate: '2026-11-03' },
+        { id: 4, merchantName: 'Whole Foods', category: 'groceries', amount: 50, transactionDate: '2026-11-04' },
+      ];
+      vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((query, expense) => {
+        if (
+          query.headName === 'coffee' &&
+          (expense.headName === 'Starbucks' || expense.headName === 'Airport Coffee Bus')
+        ) {
+          return 0.9;
+        }
+        if (
+          query.headName === 'bus' &&
+          (expense.headName === 'Metro Bus' || expense.headName === 'Airport Coffee Bus')
+        ) {
+          return 0.86;
+        }
+        return 0.1;
+      });
+      const service = createService();
+
+      const result = await service.findRelevantExpenses(['coffee', 'bus'], expenses);
+
+      expect(result.map((e) => e.id)).toEqual([1, 2, 3]);
+    });
+
+    it('should return matching expenses when one target matches and another does not', async () => {
+      vi.mocked(UniversalEmbedder.cosineSimilarity).mockImplementation((query, expense) => {
+        if (query.headName === 'coffee' && expense.headName === 'Starbucks') {
+          return 0.9;
+        }
+        return 0.1;
+      });
+      const service = createService();
+
+      const result = await service.findRelevantExpenses(['coffee', 'unmatched'], SAMPLE_EXPENSES);
+
+      expect(result.map((e) => e.id)).toEqual([1, 2]);
+    });
   });
 
   describe('Fallback & Input Guard Seam', () => {
-    it('should return [] without initializing when query is blank or expenses list is empty', async () => {
+    it('should return [] without initializing when targets are blank/empty or expenses list is empty', async () => {
       const service = createService();
 
-      await expect(service.findRelevantExpenses('   ', SAMPLE_EXPENSES)).resolves.toEqual([]);
-      await expect(service.findRelevantExpenses('coffee', [])).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses(['   '], SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses([], SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses(['   ', ''], SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses(['coffee'], [])).resolves.toEqual([]);
       expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
     });
 
     it('should return [] when WebGPU is unavailable for .litertlm or model is uncached', async () => {
       const noGpuService = createService({ navigator: {} });
-      await expect(noGpuService.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(noGpuService.findRelevantExpenses(['coffee'], SAMPLE_EXPENSES)).resolves.toEqual([]);
       expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
 
       mockCacheService.getModelUrl.mockResolvedValueOnce(null);
       const uncachedService = createService();
-      await expect(uncachedService.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(uncachedService.findRelevantExpenses(['coffee'], SAMPLE_EXPENSES)).resolves.toEqual([]);
       expect(UniversalEmbedder.createFromOptions).not.toHaveBeenCalled();
     });
 
@@ -221,7 +266,7 @@ describe('ExpenseEmbeddingService', () => {
       mockEmbedder.embedText.mockRejectedValueOnce(new Error('WASM error'));
       const service = createService();
 
-      await expect(service.findRelevantExpenses('coffee', SAMPLE_EXPENSES)).resolves.toEqual([]);
+      await expect(service.findRelevantExpenses(['coffee'], SAMPLE_EXPENSES)).resolves.toEqual([]);
       expect(consoleErrorSpy).toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
     });
@@ -231,8 +276,8 @@ describe('ExpenseEmbeddingService', () => {
     it('should reuse one UniversalEmbedder across queries and close it on DestroyRef.onDestroy', async () => {
       const service = createService();
 
-      await service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
-      await service.findRelevantExpenses('groceries', SAMPLE_EXPENSES);
+      await service.findRelevantExpenses(['coffee'], SAMPLE_EXPENSES);
+      await service.findRelevantExpenses(['groceries'], SAMPLE_EXPENSES);
 
       expect(mockCacheService.getModelUrl).toHaveBeenCalledTimes(1);
       expect(UniversalEmbedder.createFromOptions).toHaveBeenCalledTimes(1);
@@ -254,7 +299,7 @@ describe('ExpenseEmbeddingService', () => {
       );
       const service = createService();
 
-      const searchPromise = service.findRelevantExpenses('coffee', SAMPLE_EXPENSES);
+      const searchPromise = service.findRelevantExpenses(['coffee'], SAMPLE_EXPENSES);
       await vi.waitFor(() => {
         expect(mockEmbedder.embedText).toHaveBeenCalledTimes(1);
       });

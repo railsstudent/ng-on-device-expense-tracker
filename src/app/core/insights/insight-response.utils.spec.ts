@@ -20,16 +20,39 @@ describe('insight-response.utils', () => {
 
   it('should parse target from markdown-fenced JSON in parseSearchTargetResponse', () => {
     const target = parseSearchTargetResponse(
-      { content: '```json\n{"target":"Bus ride"}\n```' },
+      { content: '```json\n{"targets":["Bus ride"]}\n```' },
       'Find Bus ride expenses',
     );
 
-    expect(target).toBe('Bus ride');
+    expect(target).toEqual(['Bus ride']);
+  });
+
+  it('should parse targets array from JSON in parseSearchTargetResponse', () => {
+    expect(parseSearchTargetResponse({ content: '{"targets":["coffee","bus"]}' }, 'coffee and bus')).toEqual([
+      'coffee',
+      'bus',
+    ]);
+  });
+
+  it('should trim, drop empty/null entries, and deduplicate targets case-insensitively', () => {
+    expect(
+      parseSearchTargetResponse({ content: '{"targets":[" coffee ", "Coffee", "", "null", " NULL ", "bus"]}' }, 'fb'),
+    ).toEqual(['coffee', 'bus']);
+  });
+
+  it('should return null for null or empty targets arrays in parseSearchTargetResponse', () => {
+    expect(parseSearchTargetResponse({ content: '{"targets":null}' }, 'fallback')).toBeNull();
+    expect(parseSearchTargetResponse({ content: '{"targets":[]}' }, 'fallback')).toBeNull();
+    expect(parseSearchTargetResponse({ content: '{"targets":["  ","null"]}' }, 'fallback')).toBeNull();
   });
 
   it('should treat literal "null" target strings as null in parseSearchTargetResponse', () => {
-    expect(parseSearchTargetResponse({ content: '{"target":"null"}' }, 'fallback')).toBeNull();
-    expect(parseSearchTargetResponse({ content: '{"target":" NULL "}' }, 'fallback')).toBeNull();
+    expect(parseSearchTargetResponse({ content: '{"targets":"null"}' }, 'fallback')).toBeNull();
+    expect(parseSearchTargetResponse({ content: '{"targets":" NULL "}' }, 'fallback')).toBeNull();
+  });
+
+  it('should fall back to [fallbackQuery] on malformed JSON in parseSearchTargetResponse', () => {
+    expect(parseSearchTargetResponse({ content: 'not valid json at all' }, 'Find Bus ride')).toEqual(['Find Bus ride']);
   });
 
   it('should strip markdown fences around insight JSON', async () => {

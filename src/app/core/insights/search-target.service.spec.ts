@@ -41,19 +41,29 @@ describe('SearchTargetService', () => {
   });
 
   it('should extract the semantic target via an ephemeral conversation and delete it', async () => {
-    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"target": "Bus ride"}' });
+    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"targets": "Bus ride"}' });
 
     const target = await service.extractSearchTarget(
       'Find Bus ride expenses and find the costs, high costs, low costs, and frequencies.',
     );
 
-    expect(target).toBe('Bus ride');
+    expect(target).toEqual(['Bus ride']);
+    expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
+    expect(mockConversation.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('should extract multiple semantic targets when Gemma 4 returns a targets array', async () => {
+    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"targets": ["coffee", "bus"]}' });
+
+    const targets = await service.extractSearchTarget('How much did I spend on coffee and bus last month?');
+
+    expect(targets).toEqual(['coffee', 'bus']);
     expect(mockEngine.createConversation).toHaveBeenCalledTimes(1);
     expect(mockConversation.delete).toHaveBeenCalledTimes(1);
   });
 
   it('should return null when Gemma 4 identifies a broad query with no specific target', async () => {
-    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"target": null}' });
+    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"targets": null}' });
 
     const target = await service.extractSearchTarget('What are my highest costs this month?');
 
@@ -61,12 +71,21 @@ describe('SearchTargetService', () => {
     expect(mockConversation.delete).toHaveBeenCalledTimes(1);
   });
 
-  it('should fall back to the trimmed raw query and still delete the ephemeral conversation on malformed output', async () => {
+  it('should return null when Gemma 4 returns {"targets": null}', async () => {
+    mockConversation.sendMessage.mockResolvedValueOnce({ content: '{"targets": null}' });
+
+    const targets = await service.extractSearchTarget('Summarize my monthly spending.');
+
+    expect(targets).toBeNull();
+    expect(mockConversation.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('should fall back to the trimmed raw query array and still delete the ephemeral conversation on malformed output', async () => {
     mockConversation.sendMessage.mockResolvedValueOnce({ content: 'not valid json at all' });
 
     const target = await service.extractSearchTarget('  Find Bus ride expenses  ');
 
-    expect(target).toBe('Find Bus ride expenses');
+    expect(target).toEqual(['Find Bus ride expenses']);
     expect(mockConversation.delete).toHaveBeenCalledTimes(1);
   });
 });

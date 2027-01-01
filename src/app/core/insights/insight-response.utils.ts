@@ -52,17 +52,42 @@ function extractJsonCandidate(rawText: string): string {
  * Parses a Gemma 4 target-extraction JSON response, returning null for broad queries
  * or falling back to fallbackQuery when the response is malformed.
  */
-export function parseSearchTargetResponse(response: unknown, fallbackQuery: string): string | null {
+export function parseSearchTargetResponse(response: unknown, fallbackQuery: string): string[] | null {
   const rawText = extractMessageText(response);
-  const parsed = JSON.parse(jsonrepair(extractJsonCandidate(rawText))) as { target?: unknown } | null;
+  const parsed = JSON.parse(jsonrepair(extractJsonCandidate(rawText))) as { targets?: unknown } | null;
   if (!parsed || typeof parsed !== 'object') {
-    return fallbackQuery;
+    return [fallbackQuery];
   }
-  if (typeof parsed.target === 'string') {
-    const target = parsed.target.trim();
-    return target.length === 0 || target.toLowerCase() === 'null' ? null : target;
+
+  if (parsed.targets === null) {
+    return null;
   }
-  return parsed.target === null ? null : fallbackQuery;
+
+  if (typeof parsed.targets === 'string') {
+    const target = parsed.targets.trim();
+    return target.length === 0 || target.toLowerCase() === 'null' ? null : [target];
+  }
+
+  if (Array.isArray(parsed.targets)) {
+    return deduplicateTargets(parsed.targets);
+  }
+
+  return [fallbackQuery];
+}
+
+function deduplicateTargets(unknownTargets: unknown[]) {
+  const seen = new Set<string>();
+  const results: string[] = [];
+  for (const target of unknownTargets) {
+    if (typeof target === 'string') {
+      const trimmedTarget = target.trim().toLowerCase();
+      if (trimmedTarget.length !== 0 && trimmedTarget !== 'null' && !seen.has(trimmedTarget)) {
+        seen.add(trimmedTarget);
+        results.push(target.trim());
+      }
+    }
+  }
+  return results.length === 0 ? null : results;
 }
 
 function tryParseInsights(buffer: string, fallback: InsightsResponse): InsightsResponse {

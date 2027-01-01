@@ -62,16 +62,38 @@ export class ExpenseEmbeddingService {
     });
   }
 
-  async findRelevantExpenses(query: string, expenses: Expense[]): Promise<Expense[]> {
-    const trimmedQuery = query.trim();
-    if (trimmedQuery === '' || expenses.length === 0) {
+  async findRelevantExpenses(queries: string[], expenses: Expense[]): Promise<Expense[]> {
+    const trimmedQueries = queries.map((q) => q.trim()).filter((q) => q.length > 0);
+    if (trimmedQueries.length === 0 || expenses.length === 0) {
       return [];
     }
+    const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
     try {
       const findWithEmbedder = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
-        const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
-        const queryEmbedding = (await universalEmbedder.embedText(trimmedQuery)).embeddings[0];
-        return this.evaluateExpenses(expenses, queryEmbedding, universalEmbedder, UniversalEmbedder.cosineSimilarity);
+        const seenExpenseIds = new Set<number>();
+        const relevantExpenses: Expense[] = [];
+
+        const queryEmbeddingPromises = trimmedQueries.map(async (q) => {
+          const embeddingResults = await universalEmbedder.embedText(q);
+          return embeddingResults.embeddings[0];
+        });
+        const queryEmbeddings = await Promise.all(queryEmbeddingPromises);
+
+        for (const queryEmbedding of queryEmbeddings) {
+          const currentQueryExpenses = await this.evaluateExpenses(
+            expenses,
+            queryEmbedding,
+            universalEmbedder,
+            UniversalEmbedder.cosineSimilarity,
+          );
+          for (const expense of currentQueryExpenses) {
+            if (expense.id && !seenExpenseIds.has(expense.id)) {
+              seenExpenseIds.add(expense.id);
+              relevantExpenses.push(expense);
+            }
+          }
+        }
+        return [...relevantExpenses].sort((a, b) => (a.id && b.id ? a.id - b.id : 0));
       };
 
       return await this.#session.withSession(AI_MODEL_IDS.EXPENSE_EMBEDDER, findWithEmbedder, []);

@@ -34,7 +34,7 @@ describe('HistoryInsightsService', () => {
   };
 
   const mockSearchTargetService = {
-    extractSearchTarget: vi.fn().mockResolvedValue('coffee'),
+    extractSearchTarget: vi.fn().mockResolvedValue(['coffee']),
   };
 
   const mockEmbeddingService = {
@@ -97,7 +97,7 @@ describe('HistoryInsightsService', () => {
         { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
         { id: 2, merchantName: 'Whole Foods', amount: 72.0, transactionDate: '2026-08-11', category: 'groceries' },
       ];
-      mockSearchTargetService.extractSearchTarget.mockResolvedValueOnce('Bus ride');
+      mockSearchTargetService.extractSearchTarget.mockResolvedValueOnce(['Bus ride']);
       mockEmbeddingService.findRelevantExpenses.mockResolvedValueOnce([expenses[0]]);
 
       const result = await service.findRelevantExpenses(
@@ -112,21 +112,41 @@ describe('HistoryInsightsService', () => {
       expect(mockSearchTargetService.extractSearchTarget).toHaveBeenCalledWith(
         'Find Bus ride expenses and find the costs, high costs, low costs, and frequencies.',
       );
-      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith('Bus ride', expenses);
+      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith(['Bus ride'], expenses);
       expect(result).toEqual([expenses[0]]);
     });
 
-    it('should return [] without calling ExpenseEmbeddingService when extractSearchTarget returns null', async () => {
+    it('should pass multiple extracted targets through to ExpenseEmbeddingService', async () => {
+      const expenses: Expense[] = [
+        { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
+        { id: 2, merchantName: 'Metro Bus', amount: 2.5, transactionDate: '2026-08-11', category: 'travel' },
+      ];
+      mockSearchTargetService.extractSearchTarget.mockResolvedValueOnce(['coffee', 'bus']);
+      mockEmbeddingService.findRelevantExpenses.mockResolvedValueOnce(expenses);
+
+      const result = await service.findRelevantExpenses('coffee and bus last month', expenses);
+
+      expect(mockEmbeddingService.findRelevantExpenses).toHaveBeenCalledWith(['coffee', 'bus'], expenses);
+      expect(result).toEqual(expenses);
+    });
+
+    it('should return [] without calling ExpenseEmbeddingService when extractSearchTarget returns null or empty', async () => {
       const expenses: Expense[] = [
         { id: 1, merchantName: 'Starbucks', amount: 6.5, transactionDate: '2026-08-10', category: 'dining' },
       ];
       mockSearchTargetService.extractSearchTarget.mockResolvedValueOnce(null);
 
-      const result = await service.findRelevantExpenses('What are my highest costs this month?', expenses);
+      const nullResult = await service.findRelevantExpenses('What are my highest costs this month?', expenses);
 
       expect(mockSearchTargetService.extractSearchTarget).toHaveBeenCalledWith('What are my highest costs this month?');
       expect(mockEmbeddingService.findRelevantExpenses).not.toHaveBeenCalled();
-      expect(result).toEqual([]);
+      expect(nullResult).toEqual([]);
+
+      mockSearchTargetService.extractSearchTarget.mockResolvedValueOnce([]);
+      const emptyResult = await service.findRelevantExpenses('empty targets query', expenses);
+
+      expect(mockEmbeddingService.findRelevantExpenses).not.toHaveBeenCalled();
+      expect(emptyResult).toEqual([]);
     });
 
     it('should return [] without calling SearchTargetService or ExpenseEmbeddingService for blank queries', async () => {

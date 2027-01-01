@@ -41,12 +41,12 @@ export class HistoryInsightsService {
     }
     await this.#insightService.releaseConversation();
     const searchTargetService = await this.#searchTargetServiceAsync();
-    const searchTarget = await searchTargetService.extractSearchTarget(trimmedQuery);
-    if (!searchTarget) {
+    const searchTargets = await searchTargetService.extractSearchTarget(trimmedQuery);
+    if (!searchTargets || searchTargets.length === 0) {
       return [];
     }
     const expenseEmbeddingService = await this.#expenseEmbeddingServiceAsync();
-    return expenseEmbeddingService.findRelevantExpenses(searchTarget, expenses);
+    return expenseEmbeddingService.findRelevantExpenses(searchTargets, expenses);
   }
 
   /**

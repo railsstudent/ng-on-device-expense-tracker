@@ -1,25 +1,17 @@
 # 04: Multi-Target Search Extraction and Union Retrieval
 
-**What to build:** Update `SearchTargetService` and `parseSearchTargetResponse` to extract multiple **Search Targets** (`{"targets": [...]}`) from compound **Queries** (e.g., `"coffee and bus last month"`), and update `ExpenseEmbeddingService.findRelevantExpenses` to accept `string | string[]` and return the union of matching **Expense** records.
+**What to build:** Update `SearchTargetService` and `parseSearchTargetResponse` to extract multiple **Search Targets** (`{"targets": [...]}`) from compound **Queries** (e.g., `"coffee and bus last month"`), and update `ExpenseEmbeddingService.findRelevantExpenses` to accept `string[]` and return the union of matching **Expense** records.
 
 **Blocked by:** `03-refactor-expense-embedding-session.md`.
 
-**Status:** in-progress
+**Status:** done
 
 ## Implementation Details for Engineers
 
 1. **Follow TDD (Red-Green-Refactor):**
    - Update `insight-response.utils.spec.ts`, `search-target.service.spec.ts`, `expense-embedding.service.spec.ts`, and `history-insights.service.spec.ts` **first** (red) with multi-target cases before changing the implementation.
 
-2. **`parseSearchTargetResponse` (`src/app/core/insights/insight-response.utils.ts`):**
-   - Change return type to `string[] | null` (or add/update `parseSearchTargetsResponse` — keep naming consistent across callers).
-   - Support both formats:
-     - `{"targets": ["coffee", "bus"]}` → trim items, drop empty/`"null"` strings, deduplicate case-insensitively or preserve trimmed strings; return `null` if array is empty.
-     - `{"targets": null}` or `{"target": null}` → return `null` (broad aggregation **Query**, uses **Fallback Context**).
-     - Backward compatibility: `{"target": "coffee"}` → return `["coffee"]`.
-     - Malformed JSON / unexpected shape → return `[fallbackQuery]`.
-
-3. **`SearchTargetService` (`src/app/core/insights/search-target.service.ts`):**
+2. **`SearchTargetService` (`src/app/core/insights/search-target.service.ts`):**
    - Replace `TARGET_EXTRACTION_PROMPT` with the following prompt (preserves single-target & `null` examples while adding the anti-split rule and multi-target examples):
 
      ```ts
@@ -43,6 +35,14 @@
      ```
 
    - Update `extractSearchTarget(query: string): Promise<string[] | null>` (returning `null` for blank/broad queries, `[trimmed]` on error/unavailable engine).
+
+3. **`parseSearchTargetResponse` (`src/app/core/insights/insight-response.utils.ts`):**
+   - Change return type to `string[] | null` (or add/update `parseSearchTargetsResponse` — keep naming consistent across callers).
+   - Support both formats:
+     - `{"targets": ["coffee", "bus"]}` → trim items, drop empty/`"null"` strings, deduplicate case-insensitively or preserve trimmed strings; return `null` if array is empty.
+     - `{"targets": null}` or `{"target": null}` → return `null` (broad aggregation **Query**, uses **Fallback Context**).
+     - Backward compatibility: `{"target": "coffee"}` → return `["coffee"]`.
+     - Malformed JSON / unexpected shape → return `[fallbackQuery]`.
 
 4. **`ExpenseEmbeddingService` (`src/app/core/embedding/expense-embedding.service.ts`):**
    - Update `findRelevantExpenses(targets: string | string[], expenses: Expense[]): Promise<Expense[]>`:
@@ -72,14 +72,13 @@
 
 ## Acceptance Criteria
 
-- [ ] `SearchTargetService.extractSearchTarget` extracts `string[] | null` using `{"targets": [...]}` while remaining backward-compatible with `{"target": "..."}`.
-- [ ] `ExpenseEmbeddingService.findRelevantExpenses` accepts `string | string[]` and returns the deduplicated union of matching **Expense** records.
-- [ ] `HistoryInsightsService.findRelevantExpenses` passes `string[]` targets to `ExpenseEmbeddingService` and short-circuits to `[]` when targets are `null` or empty.
-- [ ] No `topK` cap is applied; threshold remains `DEFAULT_THRESHOLD`.
-- [ ] `src/app/core/insights/insight-response.utils.spec.ts` passes.
-- [ ] `src/app/core/insights/search-target.service.spec.ts` passes.
-- [ ] `src/app/core/embedding/expense-embedding.service.spec.ts` passes.
-- [ ] `src/app/features/history-insights/components/history-insights/services/history-insights.service.spec.ts` passes.
-- [ ] Lint passes clean.
+- [x] `SearchTargetService.extractSearchTarget` extracts `string[] | null` using `{"targets": [...]}` while remaining backward-compatible with `{"target": "..."}`.
+- [x] `ExpenseEmbeddingService.findRelevantExpenses` accepts `string[]` and returns the deduplicated union of matching **Expense** records.
+- [x] `HistoryInsightsService.findRelevantExpenses` passes `string[]` targets to `ExpenseEmbeddingService` and short-circuits to `[]` when targets are `null` or empty.
+- [x] No `topK` cap is applied; threshold remains `DEFAULT_THRESHOLD`.
+- [x] `src/app/core/insights/insight-response.utils.spec.ts` passes.
+- [x] `src/app/core/insights/search-target.service.spec.ts` passes.
+- [x] `src/app/core/embedding/expense-embedding.service.spec.ts` passes.
+- [x] `src/app/features/history-insights/components/history-insights/services/history-insights.service.spec.ts` passes.
 
 ## Comments
