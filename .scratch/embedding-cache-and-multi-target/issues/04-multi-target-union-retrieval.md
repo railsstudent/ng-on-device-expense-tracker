@@ -4,7 +4,7 @@
 
 **Blocked by:** `03-refactor-expense-embedding-session.md`.
 
-**Status:** todo
+**Status:** in-progress
 
 ## Implementation Details for Engineers
 
@@ -21,30 +21,28 @@
 
 3. **`SearchTargetService` (`src/app/core/insights/search-target.service.ts`):**
    - Replace `TARGET_EXTRACTION_PROMPT` with the following prompt (preserves single-target & `null` examples while adding the anti-split rule and multi-target examples):
+
      ```ts
      const TARGET_EXTRACTION_PROMPT = (userQuery: string) =>
        `Extract ONLY the core spending target(s) (merchant, item, or category) from this expense query.
+     Exclude generic words (expenses, costs, spending, transactions, frequencies, totals, high, low) and time ranges (today, this month, last week).
+     Keep a single merchant, item, or compound noun phrase intact as ONE item. Only output multiple items when the query explicitly names separate, distinct targets joined by "and", "or", or ",".
+     Output ONLY raw JSON (no markdown or filler): {"targets":["<phrase>"]} or {"targets":null} if the query asks about overall spending, totals, or comparisons with no specific merchant, item, or category.
+     
+     Examples:
+     - "Find Bus ride expenses and find the costs, high costs, low costs, and frequencies." -> {"targets":["Bus ride"]}
+     - "Show all airport expenses and calculate the total." -> {"targets":["airport"]}
+     - "How much did I spend on coffee last week?" -> {"targets":["coffee"]}
+     - "Starbucks coffee this month" -> {"targets":["Starbucks coffee"]}
+     - "How much did I spend on coffee and bus last month?" -> {"targets":["coffee","bus"]}
+     - "Compare groceries or dining this week" -> {"targets":["groceries","dining"]}
+     - "What was my highest expense?" -> {"targets":null}
+     - "Summarize my monthly spending." -> {"targets":null}
+     
+     Query: "${userQuery}"`;
      ```
 
-Exclude generic words (expenses, costs, spending, transactions, frequencies, totals, high, low) and time ranges (today, this month, last week).
-Keep a single merchant, item, or compound noun phrase intact as ONE item. Only output multiple items when the query explicitly names separate, distinct targets joined by "and", "or", or ",".
-Output ONLY raw JSON (no markdown or filler): {"targets":["<phrase>"]} or {"targets":null} if the query asks about overall spending, totals, or comparisons with no specific merchant, item, or category.
-
-Examples:
-
-- "Find Bus ride expenses and find the costs, high costs, low costs, and frequencies." -> {"targets":["Bus ride"]}
-- "Show all airport expenses and calculate the total." -> {"targets":["airport"]}
-- "How much did I spend on coffee last week?" -> {"targets":["coffee"]}
-- "Starbucks coffee this month" -> {"targets":["Starbucks coffee"]}
-- "How much did I spend on coffee and bus last month?" -> {"targets":["coffee","bus"]}
-- "Compare groceries or dining this week" -> {"targets":["groceries","dining"]}
-- "What was my highest expense?" -> {"targets":null}
-- "Summarize my monthly spending." -> {"targets":null}
-
-Query: "${userQuery}"`;
-```
-
-- Update `extractSearchTarget(query: string): Promise<string[] | null>` (returning `null` for blank/broad queries, `[trimmed]` on error/unavailable engine).
+   - Update `extractSearchTarget(query: string): Promise<string[] | null>` (returning `null` for blank/broad queries, `[trimmed]` on error/unavailable engine).
 
 4. **`ExpenseEmbeddingService` (`src/app/core/embedding/expense-embedding.service.ts`):**
    - Update `findRelevantExpenses(targets: string | string[], expenses: Expense[]): Promise<Expense[]>`:
@@ -68,12 +66,20 @@ Query: "${userQuery}"`;
   - Given `['coffee', 'bus']`, returns the union of expenses matching `'coffee'` or `'bus'` without duplicating an expense that matches both.
   - Given `['coffee', 'unmatched']`, still returns expenses matching `'coffee'`.
   - Still accepts a single `string` if passed.
+- `history-insights.service.spec.ts`:
+  - Passes extracted `string[]` targets through to `ExpenseEmbeddingService.findRelevantExpenses`.
+  - Returns `[]` without calling `ExpenseEmbeddingService` when `extractSearchTarget` returns `null` or `[]`.
 
 ## Acceptance Criteria
 
 - [ ] `SearchTargetService.extractSearchTarget` extracts `string[] | null` using `{"targets": [...]}` while remaining backward-compatible with `{"target": "..."}`.
 - [ ] `ExpenseEmbeddingService.findRelevantExpenses` accepts `string | string[]` and returns the deduplicated union of matching **Expense** records.
+- [ ] `HistoryInsightsService.findRelevantExpenses` passes `string[]` targets to `ExpenseEmbeddingService` and short-circuits to `[]` when targets are `null` or empty.
 - [ ] No `topK` cap is applied; threshold remains `DEFAULT_THRESHOLD`.
-- [ ] All updated unit tests pass and lint clean.
+- [ ] `src/app/core/insights/insight-response.utils.spec.ts` passes.
+- [ ] `src/app/core/insights/search-target.service.spec.ts` passes.
+- [ ] `src/app/core/embedding/expense-embedding.service.spec.ts` passes.
+- [ ] `src/app/features/history-insights/components/history-insights/services/history-insights.service.spec.ts` passes.
+- [ ] Lint passes clean.
 
 ## Comments
