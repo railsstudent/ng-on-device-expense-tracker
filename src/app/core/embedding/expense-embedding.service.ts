@@ -67,9 +67,9 @@ export class ExpenseEmbeddingService {
     if (trimmedQueries.length === 0 || expenses.length === 0) {
       return [];
     }
-    const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
     try {
       const findWithEmbedder = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
+        const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
         const seenExpenseIds = new Set<number>();
         const relevantExpenses: Expense[] = [];
 
