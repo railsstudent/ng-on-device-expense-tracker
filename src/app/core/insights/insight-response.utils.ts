@@ -54,25 +54,31 @@ function extractJsonCandidate(rawText: string): string {
  */
 export function parseSearchTargetResponse(response: unknown, fallbackQuery: string): string[] | null {
   const rawText = extractMessageText(response);
-  const parsed = JSON.parse(jsonrepair(extractJsonCandidate(rawText))) as { targets?: unknown } | null;
-  if (!parsed || typeof parsed !== 'object') {
+
+  try {
+    const parsed = JSON.parse(jsonrepair(extractJsonCandidate(rawText))) as { targets?: unknown } | null;
+    if (!parsed || typeof parsed !== 'object') {
+      return [fallbackQuery];
+    }
+
+    if (parsed.targets === null) {
+      return null;
+    }
+
+    if (typeof parsed.targets === 'string') {
+      const target = parsed.targets.trim();
+      return target.length === 0 || target.toLowerCase() === 'null' ? null : [target];
+    }
+
+    if (Array.isArray(parsed.targets)) {
+      return deduplicateTargets(parsed.targets);
+    }
+
+    return [fallbackQuery];
+  } catch (err) {
+    console.warn('Error parsing search target response:', err);
     return [fallbackQuery];
   }
-
-  if (parsed.targets === null) {
-    return null;
-  }
-
-  if (typeof parsed.targets === 'string') {
-    const target = parsed.targets.trim();
-    return target.length === 0 || target.toLowerCase() === 'null' ? null : [target];
-  }
-
-  if (Array.isArray(parsed.targets)) {
-    return deduplicateTargets(parsed.targets);
-  }
-
-  return [fallbackQuery];
 }
 
 function deduplicateTargets(unknownTargets: unknown[]) {

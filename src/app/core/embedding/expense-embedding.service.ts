@@ -63,17 +63,18 @@ export class ExpenseEmbeddingService {
   }
 
   async findRelevantExpenses(queries: string[], expenses: Expense[]): Promise<Expense[]> {
-    const trimmedQueries = queries.map((q) => q.trim()).filter((q) => q.length > 0);
-    if (trimmedQueries.length === 0 || expenses.length === 0) {
+    const uniqueTargets = this.deduplicateSearchTargets(queries);
+    if (uniqueTargets.length === 0 || expenses.length === 0) {
       return [];
     }
+
     try {
       const findWithEmbedder = async (universalEmbedder: UniversalEmbedder): Promise<Expense[]> => {
         const { UniversalEmbedder } = await import('@mediapipe/tasks-retrieval');
         const seenExpenseIds = new Set<number>();
         const relevantExpenses: Expense[] = [];
 
-        const queryEmbeddingPromises = trimmedQueries.map(async (q) => {
+        const queryEmbeddingPromises = uniqueTargets.map(async (q) => {
           const embeddingResults = await universalEmbedder.embedText(q);
           return embeddingResults.embeddings[0];
         });
@@ -101,6 +102,19 @@ export class ExpenseEmbeddingService {
       console.error('Error finding relevant expenses:', error);
       return [];
     }
+  }
+
+  private deduplicateSearchTargets(searchTargets: string[]) {
+    const uniqueMap = new Map<string, string>();
+    for (const target of searchTargets) {
+      const trimmed = target.trim();
+      const key = trimmed.toLowerCase();
+      if (trimmed.length > 0 && !uniqueMap.has(key)) {
+        uniqueMap.set(key, trimmed);
+      }
+    }
+    const trimmedQueries = [...uniqueMap.values()];
+    return trimmedQueries;
   }
 
   private async evaluateExpenses(
