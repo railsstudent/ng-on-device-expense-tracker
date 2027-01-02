@@ -12,5 +12,6 @@ export const EXPENSE_CATEGORIES: readonly CategoryDefinition[] = [
   { key: 'office', label: 'Office & Software / 辦公' },
   { key: 'utilities', label: 'Utilities & Bills / 水電雜費' },
   { key: 'shopping', label: 'Shopping & Entertainment / 購物與娛樂' },
+  { key: 'investment', label: 'Investment / 投資' },
   { key: 'other', label: 'Other / 其他' },
 ];

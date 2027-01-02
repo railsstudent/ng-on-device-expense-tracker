@@ -2,7 +2,7 @@
  * Represents the definitive set of standard expense categories.
  */
 export type CanonicalExpenseCategory =
-  'dining' | 'groceries' | 'travel' | 'office' | 'utilities' | 'shopping' | 'other';
+  'dining' | 'groceries' | 'travel' | 'office' | 'utilities' | 'shopping' | 'other' | 'investment';
 
 /**
  * Represents the structured expense metadata extracted from a receipt image.
